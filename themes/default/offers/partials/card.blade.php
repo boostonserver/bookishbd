@@ -74,7 +74,7 @@
             </a>
         </h3>
 
-        <div class="bb-book-meta flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug" style="white-space: normal !important; overflow: visible !important; text-overflow: clip !important;">
+        <div class="bb-book-meta flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug" style="height: auto !important; min-height: 20px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important;">
             @if ($offerData->isCombo())
                 <span class="text-[#8A6315] font-semibold">{{ $offerData->productCountLabel() }}</span>
                 @if ($savings)

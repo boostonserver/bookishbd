@@ -23,17 +23,24 @@
                        aria-label="{{ $firstSlider['title'] ?: ($firstSlider['badge'] ?: 'Banner Link') }}">
                     </a>
 
-                    <!-- Slide Image (In-flow block element gives container its natural responsive height!) -->
-                    <img id="slider-bg"
-                        src="{{ $firstSlider['image_url'] }}"
-                        srcset="{{ $firstSlider['image_mobile_url'] ?? $firstSlider['image_url'] }} 600w, {{ $firstSlider['image_url'] }} 1250w"
-                        sizes="(max-width: 640px) 100vw, 1250px"
-                        alt="{{ $firstSlider['image_alt'] ?? ($firstSlider['title'] ?? 'Hero Banner') }}"
-                        fetchpriority="high"
-                        loading="eager"
-                        decoding="async"
-                        style="width: 100%; height: auto; display: block;"
-                        class="w-full h-auto block transition-opacity duration-300 ease-in-out {{ $hasInitialText ? 'brightness-[0.45]' : 'brightness-100' }}">
+                    <!-- Slide Images (All slides pre-rendered for zero-flicker GPU crossfade) -->
+                    @foreach ($sliders as $slideIndex => $slide)
+                        @php
+                            $slideHasText = filled($slide['title'] ?? null) || filled($slide['subtitle'] ?? null);
+                            $isFirstSlide = $slideIndex === 0;
+                        @endphp
+                        <img
+                            @if ($isFirstSlide) id="slider-bg" @endif
+                            data-slide-img="{{ $slideIndex }}"
+                            src="{{ $slide['image_url'] }}"
+                            srcset="{{ $slide['image_mobile_url'] ?? $slide['image_url'] }} 600w, {{ $slide['image_url'] }} 1250w"
+                            sizes="(max-width: 640px) 100vw, 1250px"
+                            alt="{{ $slide['image_alt'] ?? ($slide['title'] ?? 'Hero Banner') }}"
+                            @if ($isFirstSlide) fetchpriority="high" loading="eager" @else loading="eager" @endif
+                            decoding="async"
+                            style="width: 100%; height: auto; display: block;"
+                            class="{{ $isFirstSlide ? 'relative w-full h-auto block' : 'absolute inset-0 w-full h-full object-cover' }} transition-opacity duration-500 ease-in-out {{ $isFirstSlide ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none' }} {{ $slideHasText ? 'brightness-[0.45]' : 'brightness-100' }}">
+                    @endforeach
 
                     <!-- Overlay Gradient (Active only when slide has text/title) -->
                     <div id="slider-overlay"
@@ -76,7 +83,7 @@
                     <!-- Previous Button (Circular White / Gold Border Button - Tablet & Desktop only) -->
                     <button id="slider-prev" type="button" aria-label="Previous slide"
                         style="background: rgba(255, 255, 255, 0.96); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18); border: 1.5px solid rgba(212, 163, 62, 0.45); color: #1f2937;"
-                        class="absolute left-2 sm:left-4 top-1/2 z-10 hidden sm:flex h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto opacity-85 hover:opacity-100 group-hover:opacity-100">
+                        class="absolute left-2 sm:left-4 top-1/2 z-30 hidden sm:flex h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto opacity-85 hover:opacity-100 group-hover:opacity-100">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -85,7 +92,7 @@
                     <!-- Next Button (Circular White / Gold Border Button - Tablet & Desktop only) -->
                     <button id="slider-next" type="button" aria-label="Next slide"
                         style="background: rgba(255, 255, 255, 0.96); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18); border: 1.5px solid rgba(212, 163, 62, 0.45); color: #1f2937;"
-                        class="absolute right-2 sm:right-4 top-1/2 z-10 hidden sm:flex h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto opacity-85 hover:opacity-100 group-hover:opacity-100">
+                        class="absolute right-2 sm:right-4 top-1/2 z-30 hidden sm:flex h-9 w-9 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto opacity-85 hover:opacity-100 group-hover:opacity-100">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                         </svg>
@@ -93,7 +100,7 @@
 
                     <!-- Minimal Dots Indicator -->
                     <div id="slider-dots"
-                        class="absolute bottom-3 sm:bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center space-x-1.5 sm:space-x-2 rounded-full bg-black/40 px-3 py-1.5 backdrop-blur-xs border border-white/10 pointer-events-auto">
+                        class="absolute bottom-3 sm:bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center space-x-1.5 sm:space-x-2 rounded-full bg-black/40 px-3 py-1.5 backdrop-blur-xs border border-white/10 pointer-events-auto">
                     </div>
                 </div>
             </section>
@@ -165,118 +172,110 @@
                         });
                     };
 
+                    const slideImgs = Array.from(sliderEl.querySelectorAll('img[data-slide-img]'));
+
                     const renderSlide = () => {
                         const slide = slides[currentSlide];
                         if (!slide) return;
 
-                        if (elements.background) elements.background.classList.add('opacity-0');
+                        const hasText = Boolean(slide.title && String(slide.title).trim()) || Boolean(slide.subtitle && String(slide.subtitle).trim());
+                        const hasButton = Boolean(slide.button_text && String(slide.button_text).trim() && slide.button_url);
 
-                        setTimeout(() => {
-                            const hasText = Boolean(slide.title && String(slide.title).trim()) || Boolean(slide.subtitle && String(slide.subtitle).trim());
-                            const hasButton = Boolean(slide.button_text && String(slide.button_text).trim() && slide.button_url);
-
-                            if (elements.background) {
-                                const mobileUrl = slide.image_mobile_url || slide.image_url;
-                                elements.background.srcset = `${mobileUrl} 600w, ${slide.image_url} 1250w`;
-                                elements.background.src = slide.image_url;
-                                elements.background.alt = slide.image_alt || slide.title || 'Hero Banner';
-
-                                if (hasText) {
-                                    elements.background.classList.add('brightness-[0.45]');
-                                    elements.background.classList.remove('brightness-100');
-                                } else {
-                                    elements.background.classList.remove('brightness-[0.45]');
-                                    elements.background.classList.add('brightness-100');
-                                }
-                                elements.background.classList.remove('opacity-0');
+                        slideImgs.forEach((imgEl, idx) => {
+                            if (idx === currentSlide) {
+                                imgEl.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+                                imgEl.classList.add('opacity-100', 'z-[1]');
+                            } else {
+                                imgEl.classList.remove('opacity-100', 'z-[1]');
+                                imgEl.classList.add('opacity-0', 'z-0', 'pointer-events-none');
                             }
+                        });
 
-                            if (elements.overlay) {
-                                if (hasText) {
-                                    elements.overlay.classList.remove('opacity-0');
-                                    elements.overlay.classList.add('opacity-100');
-                                } else {
-                                    elements.overlay.classList.add('opacity-0');
-                                    elements.overlay.classList.remove('opacity-100');
-                                }
+                        if (elements.overlay) {
+                            if (hasText) {
+                                elements.overlay.classList.remove('opacity-0');
+                                elements.overlay.classList.add('opacity-100');
+                            } else {
+                                elements.overlay.classList.add('opacity-0');
+                                elements.overlay.classList.remove('opacity-100');
                             }
+                        }
 
-                            if (elements.contentWrap) {
-                                if (hasText || hasButton) {
-                                    elements.contentWrap.classList.remove('opacity-0');
-                                    elements.contentWrap.classList.add('opacity-100');
-                                } else {
-                                    elements.contentWrap.classList.add('opacity-0');
-                                    elements.contentWrap.classList.remove('opacity-100');
-                                }
+                        if (elements.contentWrap) {
+                            if (hasText || hasButton) {
+                                elements.contentWrap.classList.remove('opacity-0');
+                                elements.contentWrap.classList.add('opacity-100');
+                            } else {
+                                elements.contentWrap.classList.add('opacity-0');
+                                elements.contentWrap.classList.remove('opacity-100');
                             }
+                        }
 
-                            if (elements.badge) {
-                                if (slide.badge && String(slide.badge).trim()) {
-                                    elements.badge.textContent = String(slide.badge).trim();
-                                    elements.badge.className = 'inline-block self-start rounded-full bg-gradient-to-r from-gold to-[#E8C96A] px-2 py-0.5 sm:px-3 sm:py-1 text-[8px] sm:text-[10px] font-extrabold uppercase tracking-widest text-[#12100E] shadow-md';
-                                } else {
-                                    elements.badge.textContent = '';
-                                    elements.badge.className = 'hidden';
-                                }
+                        if (elements.badge) {
+                            if (slide.badge && String(slide.badge).trim()) {
+                                elements.badge.textContent = String(slide.badge).trim();
+                                elements.badge.className = 'inline-block self-start rounded-full bg-gradient-to-r from-gold to-[#E8C96A] px-2 py-0.5 sm:px-3 sm:py-1 text-[8px] sm:text-[10px] font-extrabold uppercase tracking-widest text-[#12100E] shadow-md';
+                            } else {
+                                elements.badge.textContent = '';
+                                elements.badge.className = 'hidden';
                             }
+                        }
 
-                            if (elements.title) {
-                                if (slide.title && String(slide.title).trim()) {
-                                    elements.title.textContent = String(slide.title).trim();
-                                    elements.title.className = 'font-display text-sm sm:text-xl md:text-2xl lg:text-3xl font-bold leading-tight sm:leading-snug text-white drop-shadow-md line-clamp-2';
-                                } else {
-                                    elements.title.textContent = '';
-                                    elements.title.className = 'hidden';
-                                }
+                        if (elements.title) {
+                            if (slide.title && String(slide.title).trim()) {
+                                elements.title.textContent = String(slide.title).trim();
+                                elements.title.className = 'font-display text-sm sm:text-xl md:text-2xl lg:text-3xl font-bold leading-tight sm:leading-snug text-white drop-shadow-md line-clamp-2';
+                            } else {
+                                elements.title.textContent = '';
+                                elements.title.className = 'hidden';
                             }
+                        }
 
-                            if (elements.subtitle) {
-                                if (slide.subtitle && String(slide.subtitle).trim()) {
-                                    elements.subtitle.textContent = String(slide.subtitle).trim();
-                                    elements.subtitle.className = 'max-w-md md:max-w-lg text-xs sm:text-sm leading-relaxed text-white/90 drop-shadow-sm line-clamp-2 sm:line-clamp-3 hidden sm:block';
-                                } else {
-                                    elements.subtitle.textContent = '';
-                                    elements.subtitle.className = 'hidden';
-                                }
+                        if (elements.subtitle) {
+                            if (slide.subtitle && String(slide.subtitle).trim()) {
+                                elements.subtitle.textContent = String(slide.subtitle).trim();
+                                elements.subtitle.className = 'max-w-md md:max-w-lg text-xs sm:text-sm leading-relaxed text-white/90 drop-shadow-sm line-clamp-2 sm:line-clamp-3 hidden sm:block';
+                            } else {
+                                elements.subtitle.textContent = '';
+                                elements.subtitle.className = 'hidden';
                             }
+                        }
 
-                            if (elements.btnWrap && elements.link && elements.buttonText) {
-                                if (hasButton) {
-                                    elements.buttonText.textContent = String(slide.button_text).trim();
-                                    elements.link.href = slide.button_url;
-                                    if (slide.open_in_new_tab) {
-                                        elements.link.target = '_blank';
-                                        elements.link.rel = 'noopener noreferrer';
-                                    } else {
-                                        elements.link.removeAttribute('target');
-                                        elements.link.removeAttribute('rel');
-                                    }
-                                    elements.btnWrap.classList.remove('hidden');
+                        if (elements.btnWrap && elements.link && elements.buttonText) {
+                            if (hasButton) {
+                                elements.buttonText.textContent = String(slide.button_text).trim();
+                                elements.link.href = slide.button_url;
+                                if (slide.open_in_new_tab) {
+                                    elements.link.target = '_blank';
+                                    elements.link.rel = 'noopener noreferrer';
                                 } else {
-                                    elements.btnWrap.classList.add('hidden');
+                                    elements.link.removeAttribute('target');
+                                    elements.link.removeAttribute('rel');
                                 }
+                                elements.btnWrap.classList.remove('hidden');
+                            } else {
+                                elements.btnWrap.classList.add('hidden');
                             }
+                        }
 
-                            if (elements.mainLink) {
-                                if (slide.button_url) {
-                                    elements.mainLink.href = slide.button_url;
-                                    elements.mainLink.classList.remove('pointer-events-none');
-                                    if (slide.open_in_new_tab) {
-                                        elements.mainLink.target = '_blank';
-                                        elements.mainLink.rel = 'noopener noreferrer';
-                                    } else {
-                                        elements.mainLink.removeAttribute('target');
-                                        elements.mainLink.removeAttribute('rel');
-                                    }
+                        if (elements.mainLink) {
+                            if (slide.button_url) {
+                                elements.mainLink.href = slide.button_url;
+                                elements.mainLink.classList.remove('pointer-events-none');
+                                if (slide.open_in_new_tab) {
+                                    elements.mainLink.target = '_blank';
+                                    elements.mainLink.rel = 'noopener noreferrer';
                                 } else {
-                                    elements.mainLink.href = '#';
-                                    elements.mainLink.classList.add('pointer-events-none');
+                                    elements.mainLink.removeAttribute('target');
+                                    elements.mainLink.removeAttribute('rel');
                                 }
+                            } else {
+                                elements.mainLink.href = '#';
+                                elements.mainLink.classList.add('pointer-events-none');
                             }
+                        }
 
-                            renderDots();
-                        }, 140);
+                        renderDots();
                     };
 
                     const nextSlide = () => {

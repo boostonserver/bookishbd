@@ -110,11 +110,14 @@
     {{-- Top Section Switcher (Regular vs Pre-Order) --}}
     <div class="d-flex align-items-center mb-3 p-2 rounded" style="background: #F4F6F9; border: 1px solid #DEE2E6; gap: 8px;">
         <span class="text-muted font-weight-bold mr-2 small text-uppercase"><i class="fas fa-filter mr-1"></i> অর্ডার বিভাগ:</span>
-        <a href="{{ route('admin.orders.index') }}" class="btn btn-sm {{ empty($filters['order_kind']) ? 'btn-primary' : 'btn-outline-secondary' }} shadow-none font-weight-bold">
+        <a href="{{ route('admin.orders.index') }}" class="btn btn-sm {{ empty($filters['order_kind']) && ($filters['payment_status'] ?? null) !== 'pending_verification' ? 'btn-primary' : 'btn-outline-secondary' }} shadow-none font-weight-bold">
             <i class="fas fa-box mr-1"></i> সাধারণ ও কম্বো অর্ডার ({{ ($statusCounts['all'] ?? 0) - ($statusCounts['preorder'] ?? 0) }})
         </a>
         <a href="{{ route('admin.orders.index', ['order_kind' => 'preorder']) }}" class="btn btn-sm {{ ($filters['order_kind'] ?? null) === 'preorder' ? 'btn-warning text-dark font-weight-bold' : 'btn-outline-warning text-dark' }} shadow-none font-weight-bold">
             <i class="fas fa-bolt mr-1"></i> ⚡ প্রি-অর্ডার ব্যবস্থাপনা ({{ $statusCounts['preorder'] ?? 0 }})
+        </a>
+        <a href="{{ route('admin.orders.index', ['payment_status' => 'pending_verification']) }}" class="btn btn-sm {{ ($filters['payment_status'] ?? null) === 'pending_verification' ? 'btn-danger text-white font-weight-bold' : 'btn-outline-danger' }} shadow-none font-weight-bold">
+            <i class="fas fa-receipt mr-1"></i> ম্যানুয়াল পেমেন্ট যাচাই ({{ $statusCounts['pending_verification'] ?? 0 }})
         </a>
     </div>
 
@@ -189,6 +192,9 @@
                     <div class="col-xl-2 col-md-4 mb-2">
                         <select name="payment_status" class="form-control">
                             <option value="">পেমেন্ট অবস্থা (Payment)</option>
+                            <option value="pending_verification" @selected(request('payment_status') === 'pending_verification')>
+                                ম্যানুয়াল পেমেন্ট যাচাই (Pending Manual)
+                            </option>
                             @foreach ($paymentStatuses as $status)
                                 <option value="{{ $status->value }}" @selected(request('payment_status') === $status->value)>
                                     {{ ucfirst(str_replace('_', ' ', $status->value)) }}

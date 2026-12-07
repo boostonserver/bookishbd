@@ -18,6 +18,7 @@ final class VerifyOrderPaymentRequest extends FormRequest
         return [
             'provider_transaction_id' => ['nullable', 'string', 'max:120'],
             'provider_reference' => ['nullable', 'string', 'max:120'],
+            'auto_confirm_order' => ['nullable', 'boolean'],
         ];
     }
 }

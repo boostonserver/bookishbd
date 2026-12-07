@@ -20,11 +20,13 @@ use App\Models\Customer;
 use App\Models\InventoryMovement;
 use App\Models\Offer;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Repositories\Order\OrderRepositoryInterface;
 use App\Services\Coupon\CouponService;
 use App\Services\Offer\OfferRedemptionService;
+use App\Services\Payment\PaymentGatewayService;
 use App\Services\PreOrder\PreOrderService;
 use App\Services\Wallet\WalletService;
 use App\Support\Money;
@@ -73,6 +75,7 @@ final class CheckoutService
             $data->customerId,
             $data->customerEmail,
             $data->customerPhone,
+            $data->preOrderPaymentOption,
         );
 
         return $this->formatQuote($quote);
@@ -123,12 +126,13 @@ final class CheckoutService
                     $data->customerId,
                     $data->customerEmail,
                     $data->customerPhone,
+                    $data->preOrderPaymentOption,
                 );
 
                 if ($quote['requires_online_payment']) {
                     throw new CheckoutException(
                         'This pre-order requires an advance payment before the order can be confirmed.',
-                        ['payment_method' => ['প্রি-অর্ডারের অগ্রিম/ডেলিভারি চার্জের জন্য bKash, Nagad অথবা Rocket নির্বাচন করুন।']],
+                        ['payment_method' => ['প্রি-অর্ডার বা সুন্দরবন কুরিয়ারের জন্য অনলাইন/ম্যানুয়াল পেমেন্ট (বিকাশ অথবা ব্যাংক ট্রান্সফার) নির্বাচন করুন।']],
                     );
                 }
 
@@ -136,12 +140,19 @@ final class CheckoutService
                 $isFullyPaidByWallet = (bool) ($quote['is_fully_paid_by_wallet'] ?? false);
                 $walletDeductionMinor = (int) ($quote['wallet_deduction'] ?? 0);
                 $walletDeductionBdt = Money::fromMinor($walletDeductionMinor);
+                $amountDueNowMinor = (int) ($quote['amount_due_now'] ?? 0);
+
+                $effectivePaymentMethod = $isFullyPaidByWallet
+                    ? PaymentMethod::Wallet
+                    : ($amountDueNowMinor === 0 && (int) ($quote['balance_due'] ?? 0) > 0
+                        ? PaymentMethod::CashOnDelivery
+                        : $data->paymentMethod);
 
                 $paymentStatus = $isFullyPaidByWallet
                     ? PaymentStatus::Paid
-                    : ($data->paymentMethod === PaymentMethod::CashOnDelivery ? PaymentStatus::Unpaid : PaymentStatus::Pending);
+                    : ($effectivePaymentMethod === PaymentMethod::CashOnDelivery ? PaymentStatus::Unpaid : PaymentStatus::Pending);
 
-                $orderPaymentMethod = $isFullyPaidByWallet ? PaymentMethod::Wallet : $data->paymentMethod;
+                $orderPaymentMethod = $effectivePaymentMethod;
 
                 $order = $this->orders->create([
                     'public_id' => $publicId,
@@ -193,6 +204,7 @@ final class CheckoutService
                             'preorder_shipping' => Money::fromMinor($quote['preorder_shipping']),
                             'wallet_deduction' => $walletDeductionBdt,
                             'shipping_rate_id' => $quote['shipping_rate_id'],
+                            'pre_order_payment_option' => $quote['effective_pre_order_payment_option'] ?? 'full',
                         ],
                     ],
                     'placed_at' => now(),
@@ -220,21 +232,83 @@ final class CheckoutService
                     ]);
                 }
 
-                if (!$isFullyPaidByWallet) {
-                    $paymentAmount = $data->paymentMethod === PaymentMethod::CashOnDelivery
+                if (! $isFullyPaidByWallet) {
+                    $paymentAmount = $effectivePaymentMethod === PaymentMethod::CashOnDelivery
                         ? $quote['balance_due']
                         : $quote['amount_due_now'];
 
+                    $paymentPayload = [
+                        'amount_due_now' => Money::fromMinor($quote['amount_due_now']),
+                        'balance_due' => Money::fromMinor($quote['balance_due']),
+                        'pre_order_payment_option' => $quote['effective_pre_order_payment_option'] ?? 'full',
+                    ];
+                    $providerTransactionId = null;
+                    $providerReference = null;
+
+                    if ($effectivePaymentMethod->isManual()) {
+                        $manual = $data->manualPayment;
+                        $trxId = trim((string) ($manual['transaction_id'] ?? ''));
+
+                        if ($trxId !== '') {
+                            $duplicate = OrderPayment::query()
+                                ->where('provider', $effectivePaymentMethod->value)
+                                ->where('provider_transaction_id', $trxId)
+                                ->whereNotIn('status', [
+                                    PaymentStatus::Failed->value,
+                                    PaymentStatus::Cancelled->value,
+                                ])
+                                ->lockForUpdate()
+                                ->exists();
+
+                            if ($duplicate) {
+                                throw new CheckoutException(
+                                    'Duplicate manual transaction ID submitted.',
+                                    ['manual_payment.transaction_id' => ['এই Transaction ID (TrxID) ইতোমধ্যে আরেকটি অর্ডারে ব্যবহৃত হয়েছে।']]
+                                );
+                            }
+
+                            $providerTransactionId = Str::limit($trxId, 120, '');
+                        }
+
+                        if ($effectivePaymentMethod === PaymentMethod::BkashPersonal) {
+                            $gatewayService = app(PaymentGatewayService::class);
+                            $senderNumber = trim((string) ($manual['sender_number'] ?? ''));
+                            $providerReference = $senderNumber !== '' ? Str::limit($senderNumber, 120, '') : null;
+                            $paymentPayload = array_merge($paymentPayload, [
+                                'sender_number' => $senderNumber,
+                                'submitted_trx_id' => $trxId !== '' ? $trxId : null,
+                                'store_bkash_number' => $gatewayService->bkashPersonalNumber(),
+                                'store_bkash_type' => $gatewayService->bkashPersonalAccountType(),
+                                'proof' => $manual['proof'] ?? null,
+                            ]);
+                        } elseif ($effectivePaymentMethod === PaymentMethod::BankTransfer) {
+                            $gatewayService = app(PaymentGatewayService::class);
+                            $bankAccount = $gatewayService->findBankAccount((string) ($manual['bank_id'] ?? ''));
+                            $senderName = trim((string) ($manual['sender_name'] ?? ''));
+                            $providerReference = $senderName !== '' ? Str::limit($senderName, 120, '') : null;
+                            $paymentPayload = array_merge($paymentPayload, [
+                                'sender_name' => $senderName,
+                                'transfer_type' => (string) ($manual['transfer_type'] ?? ''),
+                                'bank_id' => (string) ($manual['bank_id'] ?? ''),
+                                'bank_name' => $bankAccount['bank_name'] ?? null,
+                                'branch_name' => $bankAccount['branch_name'] ?? null,
+                                'account_title' => $bankAccount['account_title'] ?? null,
+                                'account_number' => $bankAccount['account_number'] ?? null,
+                                'submitted_trx_id' => $trxId !== '' ? $trxId : null,
+                                'proof' => $manual['proof'] ?? null,
+                            ]);
+                        }
+                    }
+
                     $order->payments()->create([
-                        'provider' => $data->paymentMethod->value,
-                        'method' => $data->paymentMethod->value,
+                        'provider' => $effectivePaymentMethod->value,
+                        'method' => $effectivePaymentMethod->value,
                         'status' => $paymentStatus,
                         'currency' => config('orders.currency', 'BDT'),
                         'amount' => Money::fromMinor($paymentAmount),
-                        'provider_payload' => [
-                            'amount_due_now' => Money::fromMinor($quote['amount_due_now']),
-                            'balance_due' => Money::fromMinor($quote['balance_due']),
-                        ],
+                        'provider_transaction_id' => $providerTransactionId,
+                        'provider_reference' => $providerReference,
+                        'provider_payload' => $paymentPayload,
                     ]);
                 }
 
@@ -392,17 +466,26 @@ final class CheckoutService
                     }
                 }
 
+                $historyNote = $quote['contains_preorder']
+                    ? 'Order placed from storefront checkout. Pre-order allocation reserved.'
+                    : 'Order placed from storefront checkout.';
+
+                if ($orderPaymentMethod->isManual()) {
+                    $historyNote .= ' Pending manual payment verification.';
+                } elseif ($orderPaymentMethod === PaymentMethod::BkashMerchant) {
+                    $historyNote .= ' Awaiting online bKash gateway confirmation.';
+                }
+
                 OrderStatusHistory::query()->create([
                     'order_id' => $order->id,
                     'from_status' => null,
                     'to_status' => OrderStatus::Pending,
-                    'note' => $quote['contains_preorder']
-                        ? 'Order placed from storefront checkout. Pre-order allocation reserved.'
-                        : 'Order placed from storefront checkout.',
+                    'note' => $historyNote,
                     'is_customer_visible' => true,
                     'metadata' => [
                         'source' => 'web',
                         'order_kind' => $quote['order_kind'],
+                        'payment_method' => $orderPaymentMethod->value,
                         'amount_due_now' => Money::fromMinor($quote['amount_due_now']),
                         'balance_due' => Money::fromMinor($quote['balance_due']),
                     ],
@@ -415,6 +498,14 @@ final class CheckoutService
             $order = $this->orders->findByIdempotencyKey($data->idempotencyKey);
 
             if (! $order) {
+                $trxId = trim((string) ($data->manualPayment['transaction_id'] ?? ''));
+                if ($trxId !== '' && $data->paymentMethod->isManual()) {
+                    throw new CheckoutException(
+                        'Duplicate manual transaction ID submitted.',
+                        ['manual_payment.transaction_id' => ['এই Transaction ID (TrxID) ইতোমধ্যে আরেকটি অর্ডারে ব্যবহৃত হয়েছে।']]
+                    );
+                }
+
                 throw $exception;
             }
 
@@ -426,7 +517,7 @@ final class CheckoutService
             );
         }
 
-        if ($created) {
+        if ($created && $order->payment_method !== PaymentMethod::BkashMerchant) {
             SendOrderPlacedNotification::dispatch($order->id)->onQueue('orders')->afterCommit();
         }
 
@@ -698,6 +789,7 @@ final class CheckoutService
             'contains_combo' => $quote['contains_combo'],
             'order_kind' => $quote['order_kind'],
             'requires_online_payment' => $quote['requires_online_payment'],
+            'pre_order_payment_option' => $quote['effective_pre_order_payment_option'] ?? 'full',
             'coupon_excluded_preorder' => $quote['coupon_excluded_preorder'],
             'coupon_excluded_combo' => $quote['coupon_excluded_combo'],
         ];

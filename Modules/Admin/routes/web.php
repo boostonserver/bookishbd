@@ -25,6 +25,7 @@ use Modules\Admin\Http\Controllers\MenuController;
 use Modules\Admin\Http\Controllers\OfferController;
 use Modules\Admin\Http\Controllers\OrderController;
 use Modules\Admin\Http\Controllers\PageController;
+use Modules\Admin\Http\Controllers\PaymentGatewayController;
 use Modules\Admin\Http\Controllers\PointController;
 use Modules\Admin\Http\Controllers\ProductController;
 use Modules\Admin\Http\Controllers\ProfileController;
@@ -393,9 +394,30 @@ Route::prefix('admin')
                         Route::patch('/{order}/payments/{payment}/verify', 'verifyPayment')
                             ->middleware('can:orders.update')
                             ->name('payments.verify');
+                        Route::patch('/{order}/payments/{payment}/reject', 'rejectPayment')
+                            ->middleware('can:orders.update')
+                            ->name('payments.reject');
+                        Route::get('/{order}/payments/{payment}/proof', 'paymentProof')
+                            ->middleware('can:orders.view')
+                            ->name('payments.proof');
                         Route::post('/{order}/payments', 'recordPayment')
                             ->middleware('can:orders.update')
                             ->name('payments.store');
+                    });
+
+                Route::controller(PaymentGatewayController::class)
+                    ->prefix('payment-gateways')
+                    ->name('payment-gateways.')
+                    ->group(function (): void {
+                        Route::get('/', 'index')
+                            ->middleware('can:setting.view')
+                            ->name('index');
+                        Route::put('/', 'update')
+                            ->middleware('can:setting.update')
+                            ->name('update');
+                        Route::post('/test-bkash', 'testBkash')
+                            ->middleware('can:setting.update')
+                            ->name('test-bkash');
                     });
 
 

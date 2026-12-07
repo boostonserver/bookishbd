@@ -57,8 +57,23 @@ if (form.length > 0) {
             );
 
         const courier = $('<div>')
-            .addClass('grid grid-cols-1 sm:grid-cols-2 gap-4')
+            .addClass('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4')
             .append(
+                $('<div>')
+                    .addClass('p-4 rounded-xl border border-[#EBE1CF] bg-[#FAF7F0] space-y-1')
+                    .append(
+                        $('<span>').addClass('text-xs text-[#8C7E6D] font-medium block').text('পেমেন্ট মাধ্যম:'),
+                        $('<strong>').addClass('text-xs sm:text-sm text-[#181512] font-bold block').text(order.payment_method_label || order.payment_method || ''),
+                        order.transaction_id
+                            ? $('<span>').addClass('text-[11px] font-mono text-[#8C6314] block mt-0.5').text(`TrxID: ${order.transaction_id}`)
+                            : null,
+                    ),
+                $('<div>')
+                    .addClass('p-4 rounded-xl border border-[#EBE1CF] bg-[#FAF7F0] space-y-1')
+                    .append(
+                        $('<span>').addClass('text-xs text-[#8C7E6D] font-medium block').text('পেমেন্ট অবস্থা:'),
+                        $('<strong>').addClass('text-xs sm:text-sm text-[#8C6314] font-bold block').text(order.payment_status_label || order.payment_status || ''),
+                    ),
                 $('<div>')
                     .addClass('p-4 rounded-xl border border-[#EBE1CF] bg-[#FAF7F0] space-y-1')
                     .append(

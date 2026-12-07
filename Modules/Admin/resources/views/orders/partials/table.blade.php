@@ -77,10 +77,29 @@
                         @include('admin::orders.partials.status-badge', ['status' => $order->status])
                     </td>
                     <td class="text-center align-middle">
-                        <span class="badge badge-{{ $order->payment_status->value === 'paid' ? 'success' : ($order->payment_status->value === 'partially_paid' ? 'warning text-dark' : 'secondary') }}">
+                        @php
+                            $pBadgeClass = match ($order->payment_status->value) {
+                                'paid' => 'success',
+                                'partially_paid' => 'info',
+                                'pending' => 'warning text-dark',
+                                'failed', 'cancelled' => 'danger',
+                                default => 'secondary',
+                            };
+                            $tablePayment = $order->payments
+                                ->where('method', '!=', 'wallet')
+                                ->sortByDesc('id')
+                                ->first();
+                        @endphp
+                        <span class="badge badge-{{ $pBadgeClass }}">
                             {{ ucfirst(str_replace('_', ' ', $order->payment_status->value)) }}
                         </span>
                         <small class="d-block text-muted mt-1">{{ $order->payment_method->label() }}</small>
+                        @if($tablePayment?->provider_transaction_id)
+                            <code class="d-block small text-dark">{{ $tablePayment->provider_transaction_id }}</code>
+                        @endif
+                        @if($order->payment_status->value === 'pending' && $order->payment_method->isManual())
+                            <span class="badge badge-danger mt-1" style="font-size: 10px;">Verify Needed</span>
+                        @endif
                     </td>
                     <td class="text-center align-middle">
                         <span class="badge badge-light border px-2 py-1 font-weight-bold">{{ $order->item_count }} টি বই</span>

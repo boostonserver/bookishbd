@@ -8,7 +8,10 @@ use App\Enums\PaymentMethod;
 
 final readonly class CheckoutData
 {
-    /** @param list<CheckoutItemData> $items */
+    /**
+     * @param  list<CheckoutItemData>  $items
+     * @param  array<string, mixed>  $manualPayment
+     */
     public function __construct(
         public string $idempotencyKey,
         public array $items,
@@ -28,6 +31,8 @@ final readonly class CheckoutData
         public ?string $userAgent,
         public string $shippingMethod = 'home_delivery',
         public bool $useWallet = false,
+        public string $preOrderPaymentOption = 'full',
+        public array $manualPayment = [],
     ) {
     }
 
@@ -64,7 +69,16 @@ final readonly class CheckoutData
             'address_line_1' => $this->addressLine1,
             'address_line_2' => $this->addressLine2,
             'postcode' => $this->postcode,
+            'shipping_method' => $this->shippingMethod,
             'payment_method' => $this->paymentMethod->value,
+            'pre_order_payment_option' => $this->preOrderPaymentOption,
+            'manual_payment' => [
+                'sender_number' => $this->manualPayment['sender_number'] ?? null,
+                'transaction_id' => $this->manualPayment['transaction_id'] ?? null,
+                'sender_name' => $this->manualPayment['sender_name'] ?? null,
+                'bank_id' => $this->manualPayment['bank_id'] ?? null,
+                'transfer_type' => $this->manualPayment['transfer_type'] ?? null,
+            ],
             'coupon_code' => $this->couponCode,
             'customer_note' => $this->customerNote,
             'use_wallet' => $this->useWallet,
@@ -74,6 +88,12 @@ final readonly class CheckoutData
     /** @param array<string,mixed> $data */
     public static function forQuote(array $data, ?int $customerId, string $ipAddress, ?string $userAgent): self
     {
+        $shippingMethod = (string) ($data['shipping']['method'] ?? 'home_delivery');
+        $preOrderPaymentOption = (string) ($data['pre_order_payment_option'] ?? 'full');
+        if ($shippingMethod === 'courier_sundarban' || ! in_array($preOrderPaymentOption, ['advance', 'full'], true)) {
+            $preOrderPaymentOption = 'full';
+        }
+
         return new self(
             idempotencyKey: (string) ($data['idempotency_key'] ?? 'quote-'.bin2hex(random_bytes(16))),
             items: self::itemsFrom($data),
@@ -91,14 +111,21 @@ final readonly class CheckoutData
             customerId: $customerId,
             ipAddress: $ipAddress,
             userAgent: $userAgent,
-            shippingMethod: (string) ($data['shipping']['method'] ?? 'home_delivery'),
+            shippingMethod: $shippingMethod,
             useWallet: (bool) ($data['use_wallet'] ?? false),
+            preOrderPaymentOption: $preOrderPaymentOption,
         );
     }
 
     /** @param array<string,mixed> $data */
     public static function fromArray(array $data, ?int $customerId, string $ipAddress, ?string $userAgent): self
     {
+        $shippingMethod = (string) ($data['shipping']['method'] ?? 'home_delivery');
+        $preOrderPaymentOption = (string) ($data['pre_order_payment_option'] ?? 'full');
+        if ($shippingMethod === 'courier_sundarban' || ! in_array($preOrderPaymentOption, ['advance', 'full'], true)) {
+            $preOrderPaymentOption = 'full';
+        }
+
         return new self(
             idempotencyKey: (string) $data['idempotency_key'],
             items: self::itemsFrom($data),
@@ -116,8 +143,10 @@ final readonly class CheckoutData
             customerId: $customerId,
             ipAddress: $ipAddress,
             userAgent: $userAgent,
-            shippingMethod: (string) ($data['shipping']['method'] ?? 'home_delivery'),
+            shippingMethod: $shippingMethod,
             useWallet: (bool) ($data['use_wallet'] ?? false),
+            preOrderPaymentOption: $preOrderPaymentOption,
+            manualPayment: is_array($data['manual_payment'] ?? null) ? $data['manual_payment'] : [],
         );
     }
 

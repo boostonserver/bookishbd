@@ -18,17 +18,24 @@ use App\Services\Orders\OrderStatusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class OrderController extends Controller
 {
     public function index(Request $request, OrderRepositoryInterface $orders): View
     {
+        $paymentStatusOptions = array_merge(
+            array_map(static fn (PaymentStatus $status): string => $status->value, PaymentStatus::cases()),
+            ['pending_verification']
+        );
+
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:190'],
             'status' => ['nullable', Rule::enum(OrderStatus::class)],
-            'payment_status' => ['nullable', Rule::enum(PaymentStatus::class)],
+            'payment_status' => ['nullable', Rule::in($paymentStatusOptions)],
             'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
             'order_kind' => ['nullable', Rule::in(['regular', 'combo', 'preorder', 'mixed'])],
             'customer_type' => ['nullable', Rule::in(['registered', 'guest'])],
@@ -53,6 +60,7 @@ final class OrderController extends Controller
                 COUNT(CASE WHEN status = 'delivered' THEN 1 END) as delivered,
                 COUNT(CASE WHEN status = 'cancelled' THEN 1 END) as cancelled,
                 COUNT(CASE WHEN contains_preorder = 1 THEN 1 END) as preorder,
+                COUNT(CASE WHEN payment_status = 'pending' AND payment_method IN ('bkash_personal', 'bank_transfer') THEN 1 END) as pending_verification,
                 COUNT(CASE WHEN customer_id IS NOT NULL THEN 1 END) as registered,
                 COUNT(CASE WHEN customer_id IS NULL THEN 1 END) as guest,
                 COUNT(CASE WHEN DATE(placed_at) = CURRENT_DATE THEN 1 END) as today_orders,
@@ -69,6 +77,7 @@ final class OrderController extends Controller
             'delivered' => (int) ($rawCounts['delivered'] ?? 0),
             'cancelled' => (int) ($rawCounts['cancelled'] ?? 0),
             'preorder' => (int) ($rawCounts['preorder'] ?? 0),
+            'pending_verification' => (int) ($rawCounts['pending_verification'] ?? 0),
             'registered' => (int) ($rawCounts['registered'] ?? 0),
             'guest' => (int) ($rawCounts['guest'] ?? 0),
             'today_orders' => (int) ($rawCounts['today_orders'] ?? 0),
@@ -174,9 +183,55 @@ final class OrderController extends Controller
             $request->user('admin'),
             $request->validated('provider_transaction_id'),
             $request->validated('provider_reference'),
+            $request->boolean('auto_confirm_order', false),
         );
 
-        return back()->with('success', 'Payment verified and order payment balance recalculated.');
+        return back()->with('success', 'পেমেন্ট সফলভাবে অনুমোদন (Verify) করা হয়েছে এবং ব্যালেন্স আপডেট হয়েছে।');
+    }
+
+    public function rejectPayment(
+        Request $request,
+        Order $order,
+        OrderPayment $payment,
+        OrderPaymentService $payments,
+    ): RedirectResponse {
+        abort_unless((int) $payment->order_id === (int) $order->getKey(), 404);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ], [
+            'reason.required' => 'পেমেন্ট বাতিলের কারণ উল্লেখ করুন।',
+        ]);
+
+        $payments->reject(
+            $order,
+            $payment,
+            $request->user('admin'),
+            (string) $validated['reason'],
+        );
+
+        return back()->with('success', 'পেমেন্ট বাতিল (Reject) করা হয়েছে এবং অর্ডার হিস্ট্রিতে রেকর্ড করা হয়েছে।');
+    }
+
+    public function paymentProof(Order $order, OrderPayment $payment): BinaryFileResponse
+    {
+        abort_unless((int) $payment->order_id === (int) $order->getKey(), 404);
+
+        $proof = (array) ($payment->provider_payload['proof'] ?? []);
+        $disk = (string) ($proof['disk'] ?? 'local');
+        $path = (string) ($proof['path'] ?? '');
+
+        abort_if($path === '' || ! Storage::disk($disk)->exists($path), 404);
+
+        $fullPath = Storage::disk($disk)->path($path);
+        $mimeType = (string) ($proof['mime_type'] ?: @mime_content_type($fullPath) ?: 'application/octet-stream');
+        $filename = (string) ($proof['original_name'] ?: basename($path));
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="'.addslashes($filename).'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
     }
 
     public function recordPayment(

@@ -2,6 +2,8 @@
 
 namespace App\Repositories\Order;
 
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Support\BangladeshPhone;
 use Carbon\CarbonImmutable;
@@ -37,7 +39,10 @@ final class EloquentOrderRepository implements OrderRepositoryInterface
             'currency',
             'item_count',
             'placed_at',
-        ])->with(['customer:id,name,phone,email,point_balance']);
+        ])->with([
+            'customer:id,name,phone,email,point_balance',
+            'payments:id,order_id,method,status,provider_transaction_id,provider_reference',
+        ]);
 
         $query
             ->when(
@@ -46,7 +51,18 @@ final class EloquentOrderRepository implements OrderRepositoryInterface
             )
             ->when(
                 $filters['payment_status'] ?? null,
-                fn (Builder $query, string $status): Builder => $query->where('payment_status', $status)
+                function (Builder $query, string $status): Builder {
+                    if ($status === 'pending_verification') {
+                        return $query
+                            ->where('payment_status', PaymentStatus::Pending->value)
+                            ->whereIn('payment_method', [
+                                PaymentMethod::BkashPersonal->value,
+                                PaymentMethod::BankTransfer->value,
+                            ]);
+                    }
+
+                    return $query->where('payment_status', $status);
+                }
             )
             ->when(
                 $filters['payment_method'] ?? null,

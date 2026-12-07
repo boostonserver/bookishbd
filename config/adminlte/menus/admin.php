@@ -536,6 +536,13 @@ return [
                 'can' => 'setting.view',
             ],
             [
+                'text' => 'Payment Gateways',
+                'route' => 'admin.payment-gateways.index',
+                'icon' => 'fas fa-fw fa-money-check-alt',
+                'active' => ['admin/payment-gateways*'],
+                'can' => 'setting.view',
+            ],
+            [
                 'text' => 'Delivery Charges',
                 'route' => 'admin.delivery-rates.index',
                 'icon' => 'fas fa-fw fa-truck',

@@ -165,6 +165,7 @@
             </div>
 
             <form id="checkout-form"
+                  enctype="multipart/form-data"
                   data-quote-url="{{ route('checkout.quote') }}"
                   data-store-url="{{ route('checkout.store') }}"
                   class="space-y-6">
@@ -361,11 +362,24 @@
                             <div id="coupon-alert" class="hidden mt-1 text-xs font-bold rounded-lg p-2"></div>
                         </div>
 
-                        <!-- Wallet Card (if logged in and has balance) -->
                         @php
                             $hasPreOrderInCart = $cartItems->contains(fn($i) => ($i['kind'] ?? '') === 'preorder');
                             $customerWalletBalance = (float) ($customer?->wallet_balance ?? 0);
                             $isWalletPaymentEnabled = setting('wallet_enabled', true) && setting('wallet_checkout_enabled', true);
+
+                            $gatewayConfig = $paymentGateways ?? app(\App\Services\Payment\PaymentGatewayService::class)->publicCheckoutConfig();
+                            $enabledMethods = $gatewayConfig['enabled_methods'] ?? ['cod'];
+                            $codGateway = $gatewayConfig['cod'] ?? ['enabled' => true, 'note' => ''];
+                            $merchantGateway = $gatewayConfig['bkash_merchant'] ?? ['enabled' => false, 'sandbox' => true];
+                            $personalGateway = $gatewayConfig['bkash_personal'] ?? ['enabled' => false];
+                            $bankGateway = $gatewayConfig['bank_transfer'] ?? ['enabled' => false, 'accounts' => []];
+                            $activeBankAccounts = is_array($bankGateway['accounts'] ?? null) ? $bankGateway['accounts'] : [];
+                            $allowPreOrderAdvanceOnline = (bool) ($gatewayConfig['allow_pre_order_advance_online'] ?? true);
+
+                            $codAllowedForCart = !empty($codGateway['enabled']) && !$hasPreOrderInCart;
+                            $initialPaymentMethod = $codAllowedForCart
+                                ? 'cod'
+                                : ($gatewayConfig['first_online_method'] ?? ($enabledMethods[0] ?? ''));
                         @endphp
 
                         @if($customer && $isWalletPaymentEnabled && $customerWalletBalance > 0)
@@ -403,86 +417,273 @@
                         @endif
 
                         <!-- Payment Methods Selection (Vertical Full-Width Stack) -->
-                        <fieldset class="space-y-2 pt-1">
-                            <legend class="block font-bold text-gray-700">পেমেন্ট পদ্ধতি নির্বাচন করুন <span class="text-rose-600">*</span></legend>
-                            
+                        <fieldset id="payment-methods-fieldset" class="space-y-2.5 pt-1" style="font-family: 'Hind Siliguri', sans-serif;">
+                            <legend class="block font-bold text-gray-700 text-xs sm:text-[13px]">পেমেন্ট পদ্ধতি নির্বাচন করুন <span class="text-rose-600">*</span></legend>
+
+                            @if($hasPreOrderInCart)
+                                <div class="rounded-xl border border-[#E5D7B7] bg-[#FAF5EA] p-3 text-[11px] text-[#6B4B10]">
+                                    <span class="font-semibold block">প্রি-অর্ডার পেমেন্ট নির্দেশনা:</span>
+                                    <span>প্রি-অর্ডার নিশ্চিত করতে বিকাশ অথবা ব্যাংক ট্রান্সফারের মাধ্যমে অগ্রিম বা সম্পূর্ণ বিল পরিশোধ করুন।</span>
+                                </div>
+                            @endif
+
                             <!-- Notice for Sundarban Courier -->
-                            <div id="sundarban-payment-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] font-bold text-amber-900">
+                            <div id="sundarban-payment-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-[11px] font-semibold text-amber-900">
                                 <svg class="inline-block h-3.5 w-3.5 mr-1 text-amber-700 align-middle" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                                 <span>সুন্দরবন কুরিয়ারে ক্যাশ অন ডেলিভারি (COD) প্রযোজ্য নয়। সম্পূর্ণ মূল্য ও কুরিয়ার চার্জ অগ্রিম পরিশোধ করতে হবে।</span>
                             </div>
 
+                            @if($hasPreOrderInCart && $allowPreOrderAdvanceOnline)
+                                <div id="preorder-payment-scope-box" class="rounded-2xl border border-[#E5D7B7] bg-[#FAF5EA]/70 p-3 space-y-2">
+                                    <span class="block text-[11px] font-semibold text-[#181512]">প্রি-অর্ডার পরিশোধের ধরন বেছে নিন</span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <label class="flex items-start gap-2 rounded-xl border border-[#D9CDB8] bg-white px-3 py-2.5 cursor-pointer has-[input:checked]:border-[#C9A84C] has-[input:checked]:bg-[#FFFDF8]">
+                                            <input type="radio" name="pre_order_payment_option" value="advance" class="mt-0.5 accent-[#C9A84C]" checked>
+                                            <div class="text-[11px] leading-snug">
+                                                <span class="font-semibold text-[#181512] block">অগ্রিম ও ডেলিভারি (বাকি COD)</span>
+                                                <span class="text-[#6C5E4E] text-[10px]">বাকি টাকা ডেলিভারির সময়</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-start gap-2 rounded-xl border border-[#D9CDB8] bg-white px-3 py-2.5 cursor-pointer has-[input:checked]:border-[#C9A84C] has-[input:checked]:bg-[#FFFDF8]">
+                                            <input type="radio" name="pre_order_payment_option" value="full" class="mt-0.5 accent-[#C9A84C]">
+                                            <div class="text-[11px] leading-snug">
+                                                <span class="font-semibold text-[#181512] block">১০০% সম্পূর্ণ মূল্য</span>
+                                                <span class="text-[#6C5E4E] text-[10px]">একসাথে পুরো বিল পরিশোধ</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if(empty($enabledMethods) || ($hasPreOrderInCart && empty($gatewayConfig['first_online_method'])))
+                                <div class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-800">
+                                    দুঃখিত, এই মুহূর্তে কোনো উপযুক্ত পেমেন্ট গেটওয়ে সক্রিয় নেই। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।
+                                </div>
+                            @endif
+
                             <div class="flex flex-col gap-2.5">
-                                <label id="cod-payment-option" class="bb-radio-card flex cursor-pointer items-start gap-2.5 sm:gap-3 rounded-2xl border-2 border-borderGold/60 bg-white p-3 sm:p-3.5 transition hover:border-gold hover:bg-[#FAF5EA] shadow-2xs">
-                                    <input type="radio" name="payment_method" value="cod" class="mt-1 text-gold focus:ring-gold accent-gold shrink-0" checked>
-                                    <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] text-[#8C6314] shrink-0 mt-0.5">
-                                        @if($hasPreOrderInCart)
-                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="10"/>
-                                                <path d="M12 6v6l4 2"/>
-                                            </svg>
-                                        @else
+                                @if(!empty($codGateway['enabled']) && !$hasPreOrderInCart)
+                                    <label id="cod-payment-option" class="bb-radio-card cursor-pointer">
+                                        <input type="radio" name="payment_method" value="cod" class="payment-method-radio" @checked($initialPaymentMethod === 'cod')>
+                                        <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] text-[#8C6314] shrink-0 mt-0.5">
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <rect x="2" y="6" width="20" height="12" rx="2"/>
                                                 <circle cx="12" cy="12" r="2"/>
                                                 <path d="M6 12h.01M18 12h.01"/>
                                             </svg>
-                                        @endif
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        @if($hasPreOrderInCart)
+                                        </div>
+                                        <div class="min-w-0 flex-1">
                                             <div class="flex items-start sm:items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                                                <span class="font-bold text-textBrown text-xs sm:text-[13px] leading-tight">অগ্রিম পরিশোধ (বাকি COD)</span>
-                                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap self-start sm:self-auto">প্রি-অর্ডার</span>
+                                                <span class="font-semibold text-textBrown text-xs sm:text-[13px] leading-tight">ক্যাশ অন ডেলিভারি (COD)</span>
+                                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[9.5px] font-semibold text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap">হাতে পেয়ে পরিশোধ</span>
                                             </div>
-                                            <p class="mt-1 text-[10.5px] font-normal text-gray-500 leading-snug">প্রি-অর্ডার অগ্রিম/ডেলিভারি দিন, বাকি টাকা ডেলিভারির সময় দিন।</p>
-                                        @else
+                                            <p class="mt-1 text-[11px] font-normal text-gray-500 leading-snug">{{ $codGateway['note'] ?: 'বই হাতে পেয়ে ডেলিভারিম্যানকে টাকা দিন' }}</p>
+                                        </div>
+                                    </label>
+                                @endif
+
+                                @if(!empty($merchantGateway['enabled']))
+                                    <label id="bkash-merchant-option" class="bb-radio-card cursor-pointer">
+                                        <input type="radio" name="payment_method" value="bkash_merchant" class="payment-method-radio" @checked($initialPaymentMethod === 'bkash_merchant')>
+                                        <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FFF0F6] border border-[#E2136E]/30 text-[#E2136E] shrink-0 mt-0.5 font-bold text-xs">
+                                            b
+                                        </div>
+                                        <div class="min-w-0 flex-1">
                                             <div class="flex items-start sm:items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                                                <span class="font-bold text-textBrown text-xs sm:text-[13px] leading-tight">ক্যাশ অন ডেলিভারি</span>
-                                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800 border border-amber-200 shrink-0 whitespace-nowrap self-start sm:self-auto">হাতে পেয়ে পরিশোধ</span>
+                                                <span class="font-semibold text-textBrown text-xs sm:text-[13px] leading-tight">বিকাশ অনলাইন পেমেন্ট (তাৎক্ষণিক)</span>
+                                                <span class="rounded-full bg-[#E2136E]/10 px-2 py-0.5 text-[9.5px] font-semibold text-[#E2136E] border border-[#E2136E]/25 shrink-0 whitespace-nowrap">স্বয়ংক্রিয় যাচাই</span>
                                             </div>
-                                            <p class="mt-1 text-[10.5px] font-normal text-gray-500 leading-snug">বই হাতে পেয়ে ডেলিভারিম্যানকে টাকা দিন</p>
-                                        @endif
-                                    </div>
-                                </label>
-                                
-                                <label id="online-payment-option" class="bb-radio-card flex cursor-pointer items-start gap-2.5 sm:gap-3 rounded-2xl border-2 border-borderGold/60 bg-white p-3 sm:p-3.5 transition hover:border-gold hover:bg-[#FAF5EA] shadow-2xs">
-                                    <input type="radio" name="payment_method" value="bkash" class="mt-1 text-gold focus:ring-gold accent-gold shrink-0">
-                                    <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] text-[#8C6314] shrink-0 mt-0.5">
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
-                                            <line x1="1" y1="10" x2="23" y2="10"/>
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        @if($hasPreOrderInCart)
+                                            <p class="mt-1 text-[11px] font-normal text-gray-500 leading-snug">বিকাশ অফিসিয়াল গেটওয়ের মাধ্যমে তাৎক্ষণিক পরিশোধ ও অটো-কনফার্ম।</p>
+                                        </div>
+                                    </label>
+                                @endif
+
+                                @if(!empty($personalGateway['enabled']))
+                                    <label id="bkash-personal-option" class="bb-radio-card cursor-pointer">
+                                        <input type="radio" name="payment_method" value="bkash_personal" class="payment-method-radio" @checked($initialPaymentMethod === 'bkash_personal')>
+                                        <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] text-[#8C6314] shrink-0 mt-0.5">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                                                <line x1="12" y1="18" x2="12.01" y2="18"/>
+                                            </svg>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
                                             <div class="flex items-start sm:items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                                                <span class="font-bold text-textBrown text-xs sm:text-[13px] leading-tight">সম্পূর্ণ মূল্য পরিশোধ (১০০% Paid)</span>
-                                                <div class="flex items-center gap-1 shrink-0 self-start sm:self-auto">
-                                                    <span class="rounded bg-[#E2136E]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#E2136E] border border-[#E2136E]/20">bKash</span>
-                                                    <span class="rounded bg-[#F7941D]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#F7941D] border border-[#F7941D]/20">Nagad</span>
-                                                    <span class="rounded bg-[#1A1F71]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#1A1F71] border border-[#1A1F71]/20">Cards</span>
+                                                <span class="font-semibold text-textBrown text-xs sm:text-[13px] leading-tight">বিকাশ পার্সোনাল (সেন্ড মানি)</span>
+                                                <span class="rounded-full bg-[#FAF5EA] px-2 py-0.5 text-[9.5px] font-semibold text-[#8C6314] border border-[#E5D7B7] shrink-0 whitespace-nowrap">ম্যানুয়াল যাচাই</span>
+                                            </div>
+                                            <p class="mt-1 text-[11px] font-normal text-gray-500 leading-snug">বিকাশ নম্বরে টাকা পাঠিয়ে আপনার নম্বর ও Transaction ID (TrxID) দিন।</p>
+                                        </div>
+                                    </label>
+                                @endif
+
+                                @if(!empty($bankGateway['enabled']) && count($activeBankAccounts) > 0)
+                                    <label id="bank-transfer-option" class="bb-radio-card cursor-pointer">
+                                        <input type="radio" name="payment_method" value="bank_transfer" class="payment-method-radio" @checked($initialPaymentMethod === 'bank_transfer')>
+                                        <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] text-[#8C6314] shrink-0 mt-0.5">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M3 21h18"/>
+                                                <path d="M3 10h18"/>
+                                                <path d="M5 6l7-3 7 3"/>
+                                                <path d="M4 10v11"/>
+                                                <path d="M20 10v11"/>
+                                                <path d="M8 14v3"/>
+                                                <path d="M12 14v3"/>
+                                                <path d="M16 14v3"/>
+                                            </svg>
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-start sm:items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
+                                                <span class="font-semibold text-textBrown text-xs sm:text-[13px] leading-tight">ব্যাংক ট্রান্সফার / ডিপোজিট</span>
+                                                <span class="rounded-full bg-[#FAF5EA] px-2 py-0.5 text-[9.5px] font-semibold text-[#8C6314] border border-[#E5D7B7] shrink-0 whitespace-nowrap">ব্যাংক রসিদ / Ref</span>
+                                            </div>
+                                            <p class="mt-1 text-[11px] font-normal text-gray-500 leading-snug">যেকোনো ব্যাংক অ্যাকাউন্টে ট্রান্সফার করে TrxID অথবা ডিপোজিট রসিদ দিন।</p>
+                                        </div>
+                                    </label>
+                                @endif
+                            </div>
+
+                            <!-- Manual Gateway Dynamic Input Containers -->
+                            <div id="manual-gateway-container" class="space-y-3 pt-1">
+                                @if(!empty($personalGateway['enabled']))
+                                    <div id="panel-bkash_personal" class="manual-gateway-panel hidden rounded-2xl border border-[#E5D7B7] bg-[#FAF7F0] p-4 space-y-3.5 text-xs">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EBE1CF]">
+                                            <span class="font-semibold text-[#181512]">বিকাশ পার্সোনাল পেমেন্ট তথ্য</span>
+                                            <span class="inline-flex items-center gap-1 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] px-2.5 py-1 text-[11px] font-semibold text-[#8C6314]">
+                                                পরিশোধযোগ্য: <span class="gateway-due-amount font-mono">৳ 0</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="rounded-xl border border-[#EBE1CF] bg-white p-3.5 flex items-center justify-between gap-3">
+                                            <div class="min-w-0 space-y-1">
+                                                <span class="text-[10.5px] text-[#6C5E4E] block">
+                                                    {{ ($personalGateway['account_type'] ?? 'personal') === 'agent' ? 'বিকাশ এজেন্ট নম্বর (Cash Out)' : 'বিকাশ পার্সোনাল নম্বর (Send Money)' }}
+                                                </span>
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <strong class="font-mono text-sm sm:text-base font-semibold text-[#181512]">{{ $personalGateway['number'] ?? '' }}</strong>
+                                                    <button type="button" data-copy-text="{{ $personalGateway['number'] ?? '' }}" class="checkout-copy-btn px-2.5 py-1 rounded-lg border border-[#E5D7B7] bg-[#FAF5EA] text-[10.5px] font-semibold text-[#8C6314] hover:bg-[#F3EAD3] transition cursor-pointer">
+                                                        কপি করুন
+                                                    </button>
+                                                </div>
+                                                <p class="text-[11px] text-[#574B3E] leading-relaxed">{{ $personalGateway['instructions'] ?? '' }}</p>
+                                            </div>
+                                            @if(!empty($personalGateway['qr_url']))
+                                                <img src="{{ $personalGateway['qr_url'] }}" alt="bKash QR" class="w-20 h-20 rounded-xl border border-[#EBE1CF] object-contain bg-white p-1 shrink-0">
+                                            @endif
+                                        </div>
+
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div>
+                                                <label for="bkash-sender-number" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">আপনার বিকাশ নম্বর <span class="text-rose-600">*</span></label>
+                                                <input type="tel" id="bkash-sender-number" name="manual_payment[sender_number]" placeholder="017XXXXXXXX" maxlength="18" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white font-mono text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
+                                            </div>
+                                            <div>
+                                                <label for="bkash-trx-id" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">Transaction ID (TrxID) <span class="text-rose-600">*</span></label>
+                                                <input type="text" id="bkash-trx-id" name="manual_payment[transaction_id]" placeholder="যেমন: BI92X7M1P0" maxlength="60" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white font-mono uppercase text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(!empty($bankGateway['enabled']) && count($activeBankAccounts) > 0)
+                                    <div id="panel-bank_transfer" class="manual-gateway-panel hidden rounded-2xl border border-[#E5D7B7] bg-[#FAF7F0] p-4 space-y-3.5 text-xs">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EBE1CF]">
+                                            <span class="font-semibold text-[#181512]">ব্যাংক ট্রান্সফার / ডিপোজিট তথ্য</span>
+                                            <span class="inline-flex items-center gap-1 rounded-lg bg-[#FAF5EA] border border-[#E5D7B7] px-2.5 py-1 text-[11px] font-semibold text-[#8C6314]">
+                                                পরিশোধযোগ্য: <span class="gateway-due-amount font-mono">৳ 0</span>
+                                            </span>
+                                        </div>
+
+                                        <p class="text-[11px] text-[#574B3E] leading-relaxed">{{ $bankGateway['instructions'] ?? '' }}</p>
+
+                                        <div class="space-y-2">
+                                            @foreach($activeBankAccounts as $bank)
+                                                <div class="bank-account-info-card rounded-xl border border-[#EBE1CF] bg-white p-3 space-y-1" data-bank-card-id="{{ $bank['id'] }}">
+                                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                                        <strong class="text-xs font-semibold text-[#181512]">{{ $bank['bank_name'] }}</strong>
+                                                        <button type="button" data-copy-text="{{ $bank['account_number'] }}" class="checkout-copy-btn px-2.5 py-0.5 rounded-lg border border-[#E5D7B7] bg-[#FAF5EA] text-[10.5px] font-semibold text-[#8C6314] hover:bg-[#F3EAD3] transition cursor-pointer">
+                                                            A/C নম্বর কপি
+                                                        </button>
+                                                    </div>
+                                                    @if($bank['account_title'] !== '')
+                                                        <p class="text-[11px] text-[#574B3E]">হিসাবের নাম: {{ $bank['account_title'] }}</p>
+                                                    @endif
+                                                    <p class="font-mono text-xs font-semibold text-[#181512]">A/C: {{ $bank['account_number'] }}</p>
+                                                    <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[10.5px] text-[#6C5E4E]">
+                                                        @if($bank['branch_name'] !== '')
+                                                            <span>শাখা: {{ $bank['branch_name'] }}</span>
+                                                        @endif
+                                                        @if($bank['routing_number'] !== '')
+                                                            <span class="font-mono">Routing: {{ $bank['routing_number'] }}</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+
+                                        <div class="space-y-3">
+                                            <div>
+                                                <label for="bank-select" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">কোন ব্যাংকে পাঠিয়েছেন <span class="text-rose-600">*</span></label>
+                                                <select id="bank-select" name="manual_payment[bank_id]" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
+                                                    @if(count($activeBankAccounts) > 1)
+                                                        <option value="">ব্যাংক নির্বাচন করুন</option>
+                                                    @endif
+                                                    @foreach($activeBankAccounts as $bank)
+                                                        <option value="{{ $bank['id'] }}">{{ $bank['bank_name'] }} — {{ $bank['account_number'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div>
+                                                    <label for="bank-transfer-type" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">মাধ্যম <span class="text-rose-600">*</span></label>
+                                                    <select id="bank-transfer-type" name="manual_payment[transfer_type]" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
+                                                        <option value="ibanking">iBanking / মোবাইল অ্যাপ (NPSB / BEFTN)</option>
+                                                        <option value="branch_deposit">ব্যাংক ব্রাঞ্চ ডিপোজিট স্লিপ</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="bank-sender-name" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">প্রেরকের নাম <span class="text-rose-600">*</span></label>
+                                                    <input type="text" id="bank-sender-name" name="manual_payment[sender_name]" placeholder="হিসাবধারীর নাম" maxlength="120" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
                                                 </div>
                                             </div>
-                                            <p class="mt-1 text-[10.5px] font-normal text-gray-500 leading-snug">বিকাশ/নগদ দিয়ে পুরো বিল এখনই পরিশোধ করুন।</p>
-                                        @else
-                                            <div class="flex items-start sm:items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
-                                                <span class="font-bold text-textBrown text-xs sm:text-[13px] leading-tight">বিকাশ / নগদ / অনলাইন পেমেন্ট</span>
-                                                <div class="flex items-center gap-1 shrink-0 self-start sm:self-auto">
-                                                    <span class="rounded bg-[#E2136E]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#E2136E] border border-[#E2136E]/20">bKash</span>
-                                                    <span class="rounded bg-[#F7941D]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#F7941D] border border-[#F7941D]/20">Nagad</span>
-                                                    <span class="rounded bg-[#1A1F71]/10 px-1.5 py-0.5 text-[8.5px] font-extrabold text-[#1A1F71] border border-[#1A1F71]/20">Cards</span>
-                                                </div>
+
+                                            <div>
+                                                <label for="bank-trx-id" class="block text-[11px] font-semibold text-[#4A3E2D] mb-1">
+                                                    Transaction Reference / TrxID
+                                                    <span class="text-[10px] font-normal text-[#8C7E6D]">(নিচে রসিদ/স্ক্রিনশট দিলে এটি ঐচ্ছিক)</span>
+                                                </label>
+                                                <input type="text" id="bank-trx-id" name="manual_payment[transaction_id]" placeholder="যেমন: NPSB-9823412" maxlength="60" class="w-full h-11 rounded-xl border border-[#D9CDB8] bg-white font-mono uppercase text-xs text-[#181512] focus:outline-none focus:border-[#C9A84C]">
                                             </div>
-                                            <p class="mt-1 text-[10.5px] font-normal text-gray-500 leading-snug">বিকাশ, নগদ বা কার্ডে ১০০% সুরক্ষিত ডিজিটাল পেমেন্ট</p>
-                                        @endif
+                                        </div>
                                     </div>
-                                </label>
+                                @endif
+
+                                @if(!empty($personalGateway['enabled']) || (!empty($bankGateway['enabled']) && count($activeBankAccounts) > 0))
+                                    <div id="panel-manual-proof" class="hidden rounded-2xl border border-[#E5D7B7] bg-white p-3.5 space-y-2 text-xs">
+                                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                                            <label for="payment-proof-input" class="font-semibold text-[#4A3E2D]">
+                                                পেমেন্ট স্ক্রিনশট / ব্যাংক ডিপোজিট রসিদ
+                                                <span id="payment-proof-requirement-badge" class="ml-1 text-[10px] font-normal text-[#8C7E6D]"></span>
+                                            </label>
+                                            <button type="button" id="clear-proof-btn" class="hidden text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">ফাইল সরান</button>
+                                        </div>
+                                        <input type="file"
+                                               id="payment-proof-input"
+                                               name="payment_proof"
+                                               accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                               data-bkash-required="{{ !empty($personalGateway['require_proof']) ? '1' : '0' }}"
+                                               data-bank-required="{{ !empty($bankGateway['require_proof']) ? '1' : '0' }}"
+                                               class="block w-full text-[11px] text-[#574B3E] file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-[#E5D7B7] file:bg-[#FAF5EA] file:text-[#8C6314] file:font-semibold hover:file:bg-[#F3EAD3] cursor-pointer">
+                                        <p class="text-[10.5px] text-[#8C7E6D]">সমর্থিত ফরম্যাট: JPG, PNG, WebP অথবা PDF (সর্বোচ্চ 5 MB)।</p>
+                                        <div id="payment-proof-preview" class="hidden pt-1"></div>
+                                    </div>
+                                @endif
                             </div>
                         </fieldset>
 
-                        <div id="preorder-payment-warning" class="hidden rounded-xl border border-orange-200 bg-orange-50 p-3 text-[10px] font-bold text-orange-800">
-                            এই pre-order-এর required advance COD দিয়ে নেওয়া যাবে না। Online payment method নির্বাচন করুন।
+                        <div id="preorder-payment-warning" class="hidden rounded-xl border border-orange-200 bg-orange-50 p-3 text-[10.5px] font-semibold text-orange-800">
+                            এই pre-order-এর required advance COD দিয়ে নেওয়া যাবে না। বিকাশ বা ব্যাংক ট্রান্সফার নির্বাচন করুন।
                         </div>
 
                         <!-- Price Breakdown (Bengali Labels, exact IDs) -->
@@ -610,15 +811,77 @@
         let quoteTimer = null;
         let activeQuoteController = null;
 
+        let latestDueNowAmount = 0;
+        let isZeroPayDueNow = false;
+        const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'নিরাপদ অর্ডার সম্পন্ন করুন';
+
         function formatMoney(amount) {
             const num = Math.round(Number(amount));
             return '৳ ' + (Number.isFinite(num) ? num.toLocaleString('en-US') : '0');
+        }
+
+        function selectedPaymentMethod() {
+            const radio = document.querySelector('input[name="payment_method"]:checked');
+            return radio ? radio.value : '';
+        }
+
+        function syncPaymentPanels() {
+            const method = selectedPaymentMethod();
+            const hideManualForWallet = isZeroPayDueNow;
+
+            document.querySelectorAll('.manual-gateway-panel').forEach(panel => {
+                const isTarget = !hideManualForWallet && panel.id === 'panel-' + method;
+                panel.classList.toggle('hidden', !isTarget);
+                panel.querySelectorAll('input, select, textarea').forEach(field => {
+                    field.disabled = !isTarget;
+                });
+            });
+
+            const proofPanel = document.getElementById('panel-manual-proof');
+            const proofInput = document.getElementById('payment-proof-input');
+            const proofBadge = document.getElementById('payment-proof-requirement-badge');
+
+            if (proofPanel) {
+                const showProof = !hideManualForWallet && (method === 'bkash_personal' || method === 'bank_transfer');
+                proofPanel.classList.toggle('hidden', !showProof);
+                if (proofInput) {
+                    proofInput.disabled = !showProof;
+                    const bkashReq = proofInput.getAttribute('data-bkash-required') === '1';
+                    const bankReq = proofInput.getAttribute('data-bank-required') === '1';
+                    if (proofBadge) {
+                        if (method === 'bkash_personal') {
+                            proofBadge.textContent = bkashReq ? '(আবশ্যক)' : '(ঐচ্ছিক)';
+                        } else if (method === 'bank_transfer') {
+                            proofBadge.textContent = bankReq ? '(আবশ্যক)' : '(TrxID না দিলে আবশ্যক)';
+                        } else {
+                            proofBadge.textContent = '';
+                        }
+                    }
+                }
+            }
+
+            const preOrderScopeBox = document.getElementById('preorder-payment-scope-box');
+            const sundarbanRadio = document.querySelector('input[name="shipping[method]"][value="courier_sundarban"]');
+            const sundarbanSelected = sundarbanRadio ? sundarbanRadio.checked : false;
+            if (preOrderScopeBox) {
+                preOrderScopeBox.classList.toggle('hidden', sundarbanSelected || method === 'cod');
+            }
+        }
+
+        function updateDueBadges(amount) {
+            latestDueNowAmount = Number(amount || 0);
+            document.querySelectorAll('.gateway-due-amount').forEach(el => {
+                el.textContent = formatMoney(latestDueNowAmount);
+            });
         }
 
         function getFormData() {
             const fd = new FormData(form);
             const data = {};
             for (const [key, value] of fd.entries()) {
+                if (value instanceof File) {
+                    continue;
+                }
                 const parts = key.replace(/\]/g, '').split('[');
                 let cursor = data;
                 parts.forEach((part, index) => {
@@ -751,6 +1014,9 @@
                 setText('checkout-total', formatMoney(quote.grand_total));
                 setText('checkout-due-now', formatMoney(quote.amount_due_now));
                 setText('checkout-balance', formatMoney(quote.balance_due));
+                updateDueBadges(quote.amount_due_now);
+                isZeroPayDueNow = Boolean(quote.is_fully_paid_by_wallet) || Number(quote.amount_due_now || 0) <= 0;
+                syncPaymentPanels();
 
                 const walletRow = document.getElementById('checkout-wallet-row');
                 const walletFullPaidNotice = document.getElementById('wallet-full-paid-notice');
@@ -814,15 +1080,21 @@
             const sundarbanSelected = sundarbanRadio ? sundarbanRadio.checked : false;
             const codLabel = document.getElementById('cod-payment-option');
             const sundarbanNotice = document.getElementById('sundarban-payment-notice');
-            const onlineRadio = document.querySelector('input[name="payment_method"][value="bkash"]');
             const codRadio = document.querySelector('input[name="payment_method"][value="cod"]');
+            const onlineRadios = Array.from(document.querySelectorAll('input[name="payment_method"]')).filter(r => r.value !== 'cod');
+            const fullPreOrderRadio = document.querySelector('input[name="pre_order_payment_option"][value="full"]');
 
             if (sundarbanSelected) {
                 if (sundarbanNotice) sundarbanNotice.classList.remove('hidden');
                 if (codLabel) codLabel.classList.add('opacity-40', 'pointer-events-none');
-                if (codRadio) codRadio.disabled = true;
-                if (onlineRadio) {
-                    onlineRadio.checked = true;
+                if (codRadio) {
+                    codRadio.disabled = true;
+                    if (codRadio.checked && onlineRadios.length > 0) {
+                        onlineRadios[0].checked = true;
+                    }
+                }
+                if (fullPreOrderRadio) {
+                    fullPreOrderRadio.checked = true;
                 }
             } else {
                 if (sundarbanNotice) sundarbanNotice.classList.add('hidden');
@@ -830,6 +1102,7 @@
                 if (codRadio) codRadio.disabled = false;
             }
 
+            syncPaymentPanels();
             triggerQuote(20);
         }
 
@@ -839,9 +1112,68 @@
 
         document.querySelectorAll('input[name="payment_method"]').forEach(function(radio) {
             radio.addEventListener('change', function() {
+                syncPaymentPanels();
                 triggerQuote(20);
             });
         });
+
+        document.querySelectorAll('input[name="pre_order_payment_option"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                triggerQuote(20);
+            });
+        });
+
+        document.querySelectorAll('.checkout-copy-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const value = this.getAttribute('data-copy-text') || '';
+                if (!value) return;
+                navigator.clipboard?.writeText(value).then(() => {
+                    const orig = this.textContent;
+                    this.textContent = 'কপি হয়েছে!';
+                    setTimeout(() => { this.textContent = orig; }, 1600);
+                });
+            });
+        });
+
+        const proofInputEl = document.getElementById('payment-proof-input');
+        const proofPreviewEl = document.getElementById('payment-proof-preview');
+        const clearProofBtn = document.getElementById('clear-proof-btn');
+
+        function resetProofPreview() {
+            if (proofInputEl) proofInputEl.value = '';
+            if (proofPreviewEl) {
+                proofPreviewEl.innerHTML = '';
+                proofPreviewEl.classList.add('hidden');
+            }
+            if (clearProofBtn) clearProofBtn.classList.add('hidden');
+        }
+
+        if (proofInputEl && proofPreviewEl) {
+            proofInputEl.addEventListener('change', function() {
+                const file = this.files && this.files[0];
+                if (!file) {
+                    resetProofPreview();
+                    return;
+                }
+
+                if (clearProofBtn) clearProofBtn.classList.remove('hidden');
+                proofPreviewEl.classList.remove('hidden');
+
+                if (file.type && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        proofPreviewEl.innerHTML = `<div class="flex items-center gap-3 rounded-xl border border-[#EBE1CF] bg-[#FAF7F0] p-2"><img src="${e.target.result}" alt="Proof Preview" class="w-12 h-12 rounded-lg object-cover border border-[#E5D7B7]"><div class="min-w-0 flex-1"><span class="block font-semibold text-[#181512] truncate">${file.name}</span><span class="text-[10px] text-[#6C5E4E]">${Math.round(file.size / 1024)} KB</span></div></div>`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    proofPreviewEl.innerHTML = `<div class="flex items-center gap-2 rounded-xl border border-[#EBE1CF] bg-[#FAF7F0] px-3 py-2 text-[#181512] font-semibold"><span>PDF নির্বাচিত: ${file.name} (${Math.round(file.size / 1024)} KB)</span></div>`;
+                }
+            });
+        }
+
+        if (clearProofBtn) {
+            clearProofBtn.addEventListener('click', resetProofPreview);
+        }
 
         const useWalletToggle = document.getElementById('use-wallet-toggle');
         if (useWalletToggle) {
@@ -928,6 +1260,8 @@
         form.addEventListener('submit', function(event) {
             event.preventDefault();
 
+            syncPaymentPanels();
+
             if (!form.checkValidity()) {
                 form.reportValidity();
                 return;
@@ -941,33 +1275,50 @@
             submitBtn.disabled = true;
             submitBtn.textContent = 'অর্ডার প্রসেস হচ্ছে...';
 
-            const payload = getFormData();
+            const submitData = new FormData(form);
+            const useWalletToggleEl = document.getElementById('use-wallet-toggle');
+            if (useWalletToggleEl) {
+                submitData.set('use_wallet', useWalletToggleEl.checked ? '1' : '0');
+            }
 
             fetch(storeUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: JSON.stringify(payload),
+                body: submitData,
             })
             .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, data })))
             .then(({ status, ok, data }) => {
-                if (ok && (data.data?.redirect_url || data.data?.tracking_url)) {
-                    window.location.assign(data.data.redirect_url || data.data.tracking_url);
+                if (ok && (data.data?.payment_redirect_url || data.data?.redirect_url || data.data?.tracking_url)) {
+                    window.location.assign(data.data.payment_redirect_url || data.data.redirect_url || data.data.tracking_url);
+                    return;
+                }
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalSubmitHtml;
+
+                if (data?.data?.new_idempotency_key) {
+                    const idempInput = document.getElementById('idempotency-key');
+                    if (idempInput) idempInput.value = data.data.new_idempotency_key;
+                }
+
+                const msg = data?.message || 'অর্ডারটি সম্পন্ন করা যায়নি।';
+                const errList = data?.errors ? Object.values(data.errors).flat() : [];
+                const errBox = document.getElementById('checkout-errors');
+                if (errBox) {
+                    errBox.classList.remove('hidden');
+                    errBox.innerHTML = `<div class="space-y-1"><strong>${msg}</strong>${errList.length ? '<ul class="list-disc pl-5 mt-1">' + errList.map(e => `<li>${e}</li>`).join('') + '</ul>' : ''}</div>`;
+                    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 } else {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'কনফার্ম অর্ডার করুন';
-                    const msg = data.message || 'অর্ডারটি সম্পন্ন করা যায়নি।';
-                    const errs = data.errors ? Object.values(data.errors).flat().join('\n') : '';
-                    alert(msg + (errs ? '\n\n' + errs : ''));
+                    alert(msg + (errList.length ? '\n\n' + errList.join('\n') : ''));
                 }
             })
             .catch(err => {
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'কনফার্ম অর্ডার করুন';
+                submitBtn.innerHTML = originalSubmitHtml;
                 alert('সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।');
             });
         });

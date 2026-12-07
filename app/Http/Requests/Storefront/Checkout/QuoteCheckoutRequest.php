@@ -4,6 +4,7 @@ namespace App\Http\Requests\Storefront\Checkout;
 
 use App\Enums\OrderLineType;
 use App\Enums\PaymentMethod;
+use App\Services\Payment\PaymentGatewayService;
 use Illuminate\Validation\Rule;
 
 final class QuoteCheckoutRequest extends CheckoutJsonRequest
@@ -17,10 +18,16 @@ final class QuoteCheckoutRequest extends CheckoutJsonRequest
     {
         $shipping = (array) $this->input('shipping', []);
         $shippingMethod = (string) ($shipping['method'] ?? 'home_delivery');
+        $gatewayService = app(PaymentGatewayService::class);
         $paymentMethod = $this->input('payment_method') ?: $this->defaultPaymentMethod();
 
         if ($shippingMethod === 'courier_sundarban' && $paymentMethod === PaymentMethod::CashOnDelivery->value) {
-            $paymentMethod = PaymentMethod::Bkash->value;
+            $paymentMethod = $gatewayService->firstOnlineMethod() ?? PaymentMethod::BkashMerchant->value;
+        }
+
+        $preOrderPaymentOption = (string) $this->input('pre_order_payment_option', 'full');
+        if ($shippingMethod === 'courier_sundarban' || ! in_array($preOrderPaymentOption, ['advance', 'full'], true)) {
+            $preOrderPaymentOption = 'full';
         }
 
         $this->merge([
@@ -32,6 +39,7 @@ final class QuoteCheckoutRequest extends CheckoutJsonRequest
             ]),
             'coupon_code' => $this->normalizedCouponCode(),
             'payment_method' => $paymentMethod,
+            'pre_order_payment_option' => $preOrderPaymentOption,
         ]);
     }
 
@@ -62,6 +70,7 @@ final class QuoteCheckoutRequest extends CheckoutJsonRequest
             'shipping.method' => ['nullable', 'string', 'in:home_delivery,courier_sundarban'],
 
             'payment_method' => ['required', Rule::enum(PaymentMethod::class), Rule::in($this->enabledPaymentMethods())],
+            'pre_order_payment_option' => ['nullable', 'string', 'in:advance,full'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
             'use_wallet' => ['nullable', 'boolean'],
         ];

@@ -2,8 +2,13 @@
 
 namespace App\Http\Requests\Storefront\Checkout;
 
+use App\DTO\CheckoutData;
 use App\Enums\OrderLineType;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Models\OrderPayment;
+use App\Services\Orders\CheckoutService;
+use App\Services\Payment\PaymentGatewayService;
 use App\Services\SettingService;
 use Illuminate\Validation\Rule;
 
@@ -18,13 +23,22 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
     {
         $customer = (array) $this->input('customer', []);
         $shipping = (array) $this->input('shipping', []);
+        $manualPayment = (array) $this->input('manual_payment', []);
 
-        $phone = preg_replace('/[^\d+]/u', '', (string) ($customer['phone'] ?? '')) ?? '';
-        if (str_starts_with($phone, '+88')) {
-            $phone = substr($phone, 3);
-        } elseif (str_starts_with($phone, '88') && strlen($phone) === 13) {
-            $phone = substr($phone, 2);
+        $phone = $this->normalizeBdPhone((string) ($customer['phone'] ?? ''));
+        $senderPhone = $this->normalizeBdPhone((string) ($manualPayment['sender_number'] ?? ''));
+
+        $rawUseWallet = $this->input('use_wallet');
+        if (is_string($rawUseWallet)) {
+            $rawUseWallet = filter_var($rawUseWallet, FILTER_VALIDATE_BOOLEAN);
         }
+
+        $preOrderPaymentOption = (string) $this->input('pre_order_payment_option', 'full');
+        if (! in_array($preOrderPaymentOption, ['advance', 'full'], true)) {
+            $preOrderPaymentOption = 'full';
+        }
+
+        $trxId = mb_strtoupper(trim((string) ($manualPayment['transaction_id'] ?? '')));
 
         $this->merge([
             'idempotency_key' => trim((string) $this->input('idempotency_key', '')),
@@ -40,6 +54,15 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
                 'address_line_2' => $this->nullableTrimmed($shipping['address_line_2'] ?? null),
                 'postcode' => $this->nullableTrimmed($shipping['postcode'] ?? null),
             ]),
+            'pre_order_payment_option' => $preOrderPaymentOption,
+            'manual_payment' => [
+                'sender_number' => $senderPhone !== '' ? $senderPhone : null,
+                'transaction_id' => $trxId !== '' ? $trxId : null,
+                'sender_name' => $this->nullableTrimmed($manualPayment['sender_name'] ?? null),
+                'bank_id' => $this->nullableTrimmed($manualPayment['bank_id'] ?? null),
+                'transfer_type' => $this->nullableTrimmed($manualPayment['transfer_type'] ?? null),
+            ],
+            'use_wallet' => (bool) $rawUseWallet,
             'coupon_code' => $this->normalizedCouponCode(),
             'customer_note' => $this->nullableTrimmed($this->input('customer_note')),
         ]);
@@ -80,6 +103,15 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
             'shipping.method' => ['nullable', 'string', 'in:home_delivery,courier_sundarban'],
 
             'payment_method' => ['required', Rule::enum(PaymentMethod::class), Rule::in($this->enabledPaymentMethods())],
+            'pre_order_payment_option' => ['nullable', 'string', 'in:advance,full'],
+            'manual_payment' => ['nullable', 'array'],
+            'manual_payment.sender_number' => ['nullable', 'string', 'max:25'],
+            'manual_payment.transaction_id' => ['nullable', 'string', 'max:100'],
+            'manual_payment.sender_name' => ['nullable', 'string', 'max:120'],
+            'manual_payment.bank_id' => ['nullable', 'string', 'max:64'],
+            'manual_payment.transfer_type' => ['nullable', 'string', 'in:ibanking,branch_deposit'],
+            'payment_proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+
             'coupon_code' => ['nullable', 'string', 'max:50'],
             'use_wallet' => ['nullable', 'boolean'],
             'customer_note' => ['nullable', 'string', 'max:1000'],
@@ -96,7 +128,7 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
             $paymentMethod = (string) $this->input('payment_method', '');
 
             if ($shippingMethod === 'courier_sundarban' && $paymentMethod === PaymentMethod::CashOnDelivery->value) {
-                $validator->errors()->add('payment_method', 'সুন্দরবন কুরিয়ারে ক্যাশ অন ডেলিভারি (COD) প্রযোজ্য নয়। অনুগ্রহ করে অনলাইন বা অগ্রিম পেমেন্ট নির্বাচন করুন।');
+                $validator->errors()->add('payment_method', 'সুন্দরবন কুরিয়ারে ক্যাশ অন ডেলিভারি (COD) প্রযোজ্য নয়। অনুগ্রহ করে বিকাশ বা ব্যাংক ট্রান্সফার নির্বাচন করুন।');
             }
 
             $seen = [];
@@ -124,6 +156,94 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
                     $validator->errors()->add("items.{$index}", 'একই cart line একাধিকবার পাঠানো হয়েছে।');
                 }
                 $seen[$key] = true;
+            }
+
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $amountDueNow = $this->resolveAmountDueNow();
+            if ($amountDueNow !== null && $amountDueNow <= 0) {
+                return;
+            }
+
+            $gatewayService = app(PaymentGatewayService::class);
+            $manual = (array) $this->input('manual_payment', []);
+            $trxId = trim((string) ($manual['transaction_id'] ?? ''));
+
+            if ($paymentMethod === PaymentMethod::BkashPersonal->value) {
+                $senderNumber = trim((string) ($manual['sender_number'] ?? ''));
+                if (! preg_match('/^01[3-9]\d{8}$/', $senderNumber)) {
+                    $validator->errors()->add(
+                        'manual_payment.sender_number',
+                        'যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন, সেই সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন 017XXXXXXXX)।'
+                    );
+                }
+
+                if (mb_strlen($trxId) < 5) {
+                    $validator->errors()->add(
+                        'manual_payment.transaction_id',
+                        'বিকাশ সেন্ড মানি করার পর প্রাপ্ত সঠিক Transaction ID (TrxID) লিখুন।'
+                    );
+                } elseif ($this->isDuplicateManualTransaction(PaymentMethod::BkashPersonal->value, $trxId)) {
+                    $validator->errors()->add(
+                        'manual_payment.transaction_id',
+                        'এই বিকাশ Transaction ID (TrxID) ইতোমধ্যে আরেকটি অর্ডারে ব্যবহৃত হয়েছে।'
+                    );
+                }
+
+                if ($gatewayService->isBkashPersonalProofRequired() && ! $this->hasFile('payment_proof')) {
+                    $validator->errors()->add(
+                        'payment_proof',
+                        'বিকাশ পেমেন্টের স্ক্রিনশট আপলোড করা আবশ্যক।'
+                    );
+                }
+            }
+
+            if ($paymentMethod === PaymentMethod::BankTransfer->value) {
+                $senderName = trim((string) ($manual['sender_name'] ?? ''));
+                $bankId = trim((string) ($manual['bank_id'] ?? ''));
+                $transferType = trim((string) ($manual['transfer_type'] ?? ''));
+
+                if (mb_strlen($senderName) < 2) {
+                    $validator->errors()->add(
+                        'manual_payment.sender_name',
+                        'প্রেরকের (Sender) ব্যাংক অ্যাকাউন্ট হোল্ডারের নাম লিখুন।'
+                    );
+                }
+
+                if ($gatewayService->findBankAccount($bankId) === null) {
+                    $validator->errors()->add(
+                        'manual_payment.bank_id',
+                        'আপনি কোন ব্যাংক অ্যাকাউন্টে টাকা পাঠিয়েছেন তা নির্বাচন করুন।'
+                    );
+                }
+
+                if (! in_array($transferType, ['ibanking', 'branch_deposit'], true)) {
+                    $validator->errors()->add(
+                        'manual_payment.transfer_type',
+                        'ব্যাংক ট্রান্সফারের মাধ্যম নির্বাচন করুন (iBanking / App অথবা ব্রাঞ্চ ডিপোজিট)।'
+                    );
+                }
+
+                $hasTrx = mb_strlen($trxId) >= 3;
+                $hasProof = $this->hasFile('payment_proof');
+
+                if ($gatewayService->isBankTransferProofRequired() && ! $hasProof) {
+                    $validator->errors()->add(
+                        'payment_proof',
+                        'ব্যাংক ডিপোজিট স্লিপ বা ট্রান্সফার স্ক্রিনশট আপলোড করা আবশ্যক।'
+                    );
+                } elseif (! $hasTrx && ! $hasProof) {
+                    $message = 'ব্যাংক Transaction Reference / TrxID দিন অথবা পেমেন্ট রসিদ / স্ক্রিনশট আপলোড করুন (অন্তত একটি আবশ্যক)।';
+                    $validator->errors()->add('manual_payment.transaction_id', $message);
+                    $validator->errors()->add('payment_proof', $message);
+                } elseif ($hasTrx && $this->isDuplicateManualTransaction(PaymentMethod::BankTransfer->value, $trxId)) {
+                    $validator->errors()->add(
+                        'manual_payment.transaction_id',
+                        'এই ব্যাংক Transaction Reference / TrxID ইতোমধ্যে আরেকটি অর্ডারে ব্যবহৃত হয়েছে।'
+                    );
+                }
             }
         });
     }
@@ -153,8 +273,57 @@ final class StoreCheckoutRequest extends CheckoutJsonRequest
 
             'payment_method.required' => 'একটি পেমেন্ট পদ্ধতি নির্বাচন করুন।',
             'payment_method.enum' => 'সঠিক পেমেন্ট পদ্ধতি নির্বাচন করুন।',
+            'payment_method.in' => 'নির্বাচিত পেমেন্ট পদ্ধতিটি বর্তমানে সক্রিয় নয়।',
+            'payment_proof.file' => 'সঠিক ফাইল আপলোড করুন।',
+            'payment_proof.mimes' => 'পেমেন্ট প্রুফ হিসেবে JPG, PNG, WebP ছবি অথবা PDF ফাইল আপলোড করুন।',
+            'payment_proof.max' => 'পেমেন্ট প্রুফ ফাইলটি সর্বোচ্চ ৫ মেগাবাইট (5 MB) হতে পারবে।',
             'terms_accepted.accepted' => 'অর্ডার সম্পন্ন করতে শর্তাবলি ও নীতিমালা গ্রহণ করুন।',
         ];
+    }
+
+    private function normalizeBdPhone(string $raw): string
+    {
+        $phone = preg_replace('/[^\d+]/u', '', $raw) ?? '';
+        if (str_starts_with($phone, '+88')) {
+            return substr($phone, 3);
+        }
+
+        if (str_starts_with($phone, '88') && strlen($phone) === 13) {
+            return substr($phone, 2);
+        }
+
+        return $phone;
+    }
+
+    private function isDuplicateManualTransaction(string $provider, string $trxId): bool
+    {
+        return OrderPayment::query()
+            ->where('provider', $provider)
+            ->where('provider_transaction_id', $trxId)
+            ->whereNotIn('status', [
+                PaymentStatus::Failed->value,
+                PaymentStatus::Cancelled->value,
+            ])
+            ->exists();
+    }
+
+    private function resolveAmountDueNow(): ?int
+    {
+        try {
+            $customer = auth('customer')->user();
+            $quote = app(CheckoutService::class)->quote(
+                CheckoutData::forQuote(
+                    $this->all(),
+                    $customer?->id,
+                    (string) $this->ip(),
+                    $this->userAgent(),
+                )
+            );
+
+            return (int) ($quote['amount_due_now'] ?? 0);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function nullableTrimmed(mixed $value): ?string

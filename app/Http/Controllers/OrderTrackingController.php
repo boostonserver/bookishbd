@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Http\Requests\Storefront\TrackOrderRequest;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Repositories\Order\OrderRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 final class OrderTrackingController extends Controller
@@ -45,6 +47,23 @@ final class OrderTrackingController extends Controller
             && $prefillPhone !== ''
             && $recentOrderMatchesRequest;
 
+        $incompletePaymentUrl = null;
+        if (
+            $recentOrderMatchesRequest
+            && (
+                $recentOrder->payment_status === PaymentStatus::Failed
+                || (
+                    $recentOrder->payment_method === PaymentMethod::BkashMerchant
+                    && $recentOrder->payment_status === PaymentStatus::Pending
+                )
+            )
+        ) {
+            $incompletePaymentUrl = route('payments.status', [
+                'order' => $recentOrder,
+                'token' => $recentOrder->access_token,
+            ]);
+        }
+
         return view('orders.track', [
             'prefillOrderNumber' => $prefillOrderNumber,
             'prefillPhone' => $prefillPhone,
@@ -53,6 +72,9 @@ final class OrderTrackingController extends Controller
             'recentInvoiceUrl' => $recentOrderMatchesRequest
                 ? $request->session()->get('recent_invoice_url')
                 : null,
+            'incompletePaymentUrl' => $incompletePaymentUrl,
+            'paymentQueryStatus' => trim((string) $request->query('payment', '')),
+            'paymentQueryTrx' => trim((string) $request->query('trx', '')),
         ]);
     }
 
@@ -76,6 +98,13 @@ final class OrderTrackingController extends Controller
             ], 404);
         }
 
+        $order->loadMissing('payments');
+        /** @var OrderPayment|null $latestPayment */
+        $latestPayment = $order->payments
+            ->where('method', '!=', PaymentMethod::Wallet->value)
+            ->sortByDesc('id')
+            ->first();
+
         return response()
             ->json([
                 'data' => [
@@ -83,6 +112,12 @@ final class OrderTrackingController extends Controller
                     'customer_name' => $order->customer_name,
                     'status' => $order->status->value,
                     'status_label' => $order->status->label(),
+                    'payment_method' => $order->payment_method->value,
+                    'payment_method_label' => $order->payment_method->bengaliLabel(),
+                    'payment_status' => $order->payment_status->value,
+                    'payment_status_label' => $this->paymentStatusBengali($order->payment_status),
+                    'transaction_id' => $latestPayment?->provider_transaction_id,
+                    'grand_total' => $order->grand_total,
                     'courier_name' => $order->courier_name,
                     'tracking_code' => $order->tracking_code,
                     'order_kind' => $order->order_kind,
@@ -122,8 +157,23 @@ final class OrderTrackingController extends Controller
         abort_unless($ownerAllowed || $tokenAllowed, 403);
 
         return view('orders.invoice', [
-            'order' => $order->load('items.preOrderConfiguration'),
+            'order' => $order->load(['items.preOrderConfiguration', 'payments']),
         ]);
+    }
+
+    private function paymentStatusBengali(PaymentStatus $status): string
+    {
+        return match ($status) {
+            PaymentStatus::Paid => 'পরিশোধিত',
+            PaymentStatus::PartiallyPaid => 'আংশিক পরিশোধিত',
+            PaymentStatus::Pending => 'যাচাইয়ের অপেক্ষায়',
+            PaymentStatus::Failed => 'পেমেন্ট ব্যর্থ / বাতিল',
+            PaymentStatus::Cancelled => 'বাতিল',
+            PaymentStatus::RefundPending => 'রিফান্ড প্রক্রিয়াধীন',
+            PaymentStatus::PartiallyRefunded => 'আংশিক রিফান্ড',
+            PaymentStatus::Refunded => 'রিফান্ড সম্পন্ন',
+            PaymentStatus::Unpaid => 'অপরিশোধিত (COD)',
+        };
     }
 
     private function recentOrder(Request $request): ?Order
@@ -137,8 +187,12 @@ final class OrderTrackingController extends Controller
         return Order::query()
             ->select([
                 'id',
+                'public_id',
                 'order_number',
                 'customer_phone',
+                'payment_method',
+                'payment_status',
+                'access_token',
             ])
             ->find((int) $orderId);
     }

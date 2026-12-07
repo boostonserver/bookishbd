@@ -36,6 +36,42 @@
                     </div>
                 </div>
 
+                @if(session('payment_error'))
+                    <div class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 flex items-center gap-2.5" style="font-family: 'Hind Siliguri', sans-serif;">
+                        <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ session('payment_error') }}</span>
+                    </div>
+                @elseif(($paymentQueryStatus ?? '') === 'success')
+                    <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800 flex items-center justify-between flex-wrap gap-2" style="font-family: 'Hind Siliguri', sans-serif;">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span><strong>পেমেন্ট সফল হয়েছে!</strong> আপনার অর্ডার নিশ্চিতকরণ প্রক্রিয়ায় রয়েছে।</span>
+                        </div>
+                        @if(($paymentQueryTrx ?? '') !== '')
+                            <span class="font-mono text-[11px] font-semibold bg-white border border-emerald-200 px-2.5 py-0.5 rounded-lg text-emerald-800">TrxID: {{ $paymentQueryTrx }}</span>
+                        @endif
+                    </div>
+                @elseif(($paymentQueryStatus ?? '') === 'submitted')
+                    <div class="mt-6 rounded-xl border border-[#E5D5B8] bg-[#FAF5EA] px-4 py-3 text-xs text-[#6B4B10] flex items-center gap-2.5" style="font-family: 'Hind Siliguri', sans-serif;">
+                        <svg class="w-4 h-4 shrink-0 text-[#9A7318]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span><strong>আপনার পেমেন্ট তথ্য জমা হয়েছে!</strong> আমাদের টিম ট্রানজেকশন যাচাই করে শীঘ্রই অর্ডার কনফার্ম করবে।</span>
+                    </div>
+                @elseif(($paymentQueryStatus ?? '') === 'cod')
+                    <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800 flex items-center gap-2.5" style="font-family: 'Hind Siliguri', sans-serif;">
+                        <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span><strong>পেমেন্ট মাধ্যম পরিবর্তিত হয়েছে!</strong> আপনার অর্ডারটি এখন ক্যাশ অন ডেলিভারিতে (COD) প্রক্রিয়াধীন রয়েছে।</span>
+                    </div>
+                @endif
+
+                @if(!empty($incompletePaymentUrl))
+                    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-[#6B4B10] flex items-center justify-between flex-wrap gap-3" style="font-family: 'Hind Siliguri', sans-serif;">
+                        <span>আপনার সর্বশেষ অর্ডারটির অনলাইন বিকাশ পেমেন্ট এখনও সম্পন্ন হয়নি।</span>
+                        <a href="{{ $incompletePaymentUrl }}" class="inline-flex items-center gap-1.5 rounded-lg bg-[#181512] text-[#E8C96A] border border-[#C9A84C]/50 px-3.5 py-1.5 text-xs font-semibold hover:bg-[#25201A] transition" style="text-decoration: none;">
+                            <span>পেমেন্ট সম্পন্ন করুন</span>
+                        </a>
+                    </div>
+                @endif
+
                 <!-- Tracking Form -->
                 <form id="tracking-form"
                       action="{{ route('orders.track.lookup') }}"

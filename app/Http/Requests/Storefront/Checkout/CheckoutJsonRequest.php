@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Storefront\Checkout;
 
 use App\Enums\PaymentMethod;
+use App\Services\Payment\PaymentGatewayService;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -44,21 +45,12 @@ abstract class CheckoutJsonRequest extends FormRequest
     /** @return list<string> */
     protected function enabledPaymentMethods(): array
     {
-        return array_values(array_map(
-            static fn (PaymentMethod $method): string => $method->value,
-            array_filter(
-                PaymentMethod::cases(),
-                static fn (PaymentMethod $method): bool => (bool) config(
-                    "orders.payment_methods.{$method->value}.enabled",
-                    false
-                )
-            )
-        ));
+        return app(PaymentGatewayService::class)->enabledCheckoutMethodValues();
     }
 
     protected function defaultPaymentMethod(): ?string
     {
-        return $this->enabledPaymentMethods()[0] ?? null;
+        return app(PaymentGatewayService::class)->defaultCheckoutMethod();
     }
 
     protected function normalizedCouponCode(): ?string

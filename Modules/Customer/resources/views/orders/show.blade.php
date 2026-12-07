@@ -97,7 +97,17 @@
                 <div class="customer-card__body">
                     <dl class="customer-summary-list">
                         <div><dt>অর্ডার স্ট্যাটাস</dt><dd><span class="customer-status customer-status--{{ Str::slug($status) }}">{{ Str::headline($status) }}</span></dd></div>
+                        <div><dt>পেমেন্ট মাধ্যম</dt><dd>{{ $order->payment_method->bengaliLabel() }}</dd></div>
                         <div><dt>পেমেন্ট স্ট্যাটাস</dt><dd><span class="customer-status customer-status--{{ Str::slug($paymentStatus) }}">{{ Str::headline($paymentStatus) }}</span></dd></div>
+                        @php
+                            $customerLatestPayment = $order->payments
+                                ->where('method', '!=', \App\Enums\PaymentMethod::Wallet->value)
+                                ->sortByDesc('id')
+                                ->first();
+                        @endphp
+                        @if($customerLatestPayment?->provider_transaction_id)
+                            <div><dt>TrxID / রেফারেন্স</dt><dd><code style="font-size: 12px;">{{ $customerLatestPayment->provider_transaction_id }}</code></dd></div>
+                        @endif
                         <div><dt>ট্র্যাকিং কোড</dt><dd>{{ $order->tracking_code ?: 'নির্ধারিত হয়নি' }}</dd></div>
                         <div><dt>অর্ডারের ধরন</dt><dd>{{ Str::headline($order->order_kind) }}</dd></div>
                         @if($order->contains_preorder)<div><dt>প্রি-অর্ডার স্ট্যাটাস</dt><dd>{{ Str::headline($order->preorder_fulfillment_status ?? 'pending') }}</dd></div>@endif
@@ -105,6 +115,15 @@
                         <div><dt>বকেয়া টাকা</dt><dd>{{ $order->currency }} {{ number_format((float) $order->balance_due, 0) }}</dd></div>
                         <div class="customer-summary-list__total"><dt>সর্বমোট টাকা</dt><dd>{{ $order->currency }} {{ number_format((float) $order->grand_total, 0) }}</dd></div>
                     </dl>
+
+                    {{-- COMPLETE OR CHANGE PAYMENT CTA --}}
+                    @if (! in_array($status, ['cancelled', 'refunded'], true) && ($paymentStatus === 'failed' || ($paymentStatus === 'pending' && $order->payment_method === \App\Enums\PaymentMethod::BkashMerchant)))
+                        <div class="mt-3 pt-3 border-top">
+                            <a href="{{ route('payments.status', ['order' => $order->public_id, 'token' => $order->access_token]) }}" class="customer-btn customer-btn--primary w-100" style="gap: 6px; background: #E2136E; border-color: #E2136E; color: #FFFFFF;">
+                                {{ $paymentStatus === 'failed' ? 'পুনরায় পেমেন্ট সম্পন্ন করুন' : 'বিকাশ পেমেন্ট সম্পন্ন করুন / মাধ্যম বদলান' }}
+                            </a>
+                        </div>
+                    @endif
 
                     {{-- INVOICE PRINT / PDF CTA --}}
                     <div class="mt-3 pt-3 border-top">

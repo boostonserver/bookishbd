@@ -82,7 +82,7 @@ final class OrderStatusService
             if (
                 $to === OrderStatus::Shipped
                 && $locked->payment_method !== PaymentMethod::CashOnDelivery
-                && $locked->payment_status !== PaymentStatus::Paid
+                && ! $this->canShipOrderWithAdvancePayment($locked)
             ) {
                 throw new InvalidOrderTransitionException('Prepaid orders cannot be shipped until payment is verified.');
             }
@@ -197,6 +197,29 @@ final class OrderStatusService
 
             return $locked->refresh()->load(['items', 'statusHistories', 'payments']);
         }, 5);
+    }
+
+    private function canShipOrderWithAdvancePayment(Order $order): bool
+    {
+        if ($order->payment_status === PaymentStatus::Paid) {
+            return true;
+        }
+
+        $isPreOrderAdvanceOption = $order->contains_preorder
+            && (($order->metadata['pricing']['pre_order_payment_option'] ?? 'full') === 'advance');
+
+        if (! $isPreOrderAdvanceOption || $order->payment_status !== PaymentStatus::PartiallyPaid) {
+            return false;
+        }
+
+        return ! $order->payments->contains(
+            static fn ($payment): bool => $payment->method !== PaymentMethod::CashOnDelivery->value
+                && ! in_array($payment->status, [
+                    PaymentStatus::Paid,
+                    PaymentStatus::Cancelled,
+                    PaymentStatus::Failed,
+                ], true)
+        );
     }
 
     /** @return array<string,mixed>|null */

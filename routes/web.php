@@ -134,6 +134,24 @@ Route::middleware('theme')->group(function (): void {
                 ->name('invoice');
         });
 
+    // PAYMENT GATEWAYS & RECOVERY
+    Route::controller(\App\Http\Controllers\PaymentController::class)
+        ->name('payments.')
+        ->prefix('/payment')
+        ->group(function (): void {
+            Route::get('/bkash/callback', 'bkashCallback')
+                ->name('bkash.callback');
+            Route::get('/orders/{order}', 'status')
+                ->name('status');
+            Route::post('/orders/{order}/retry-bkash', 'retryBkash')
+                ->name('bkash.retry');
+            Route::post('/orders/{order}/switch-method', 'switchMethod')
+                ->name('switch');
+        });
+
+    Route::get('/orders/{order}/payments/{payment}/proof', [\App\Http\Controllers\PaymentController::class, 'proof'])
+        ->name('orders.payments.proof');
+
     // EMAIL VERIFICATION (DIRECT FALLBACK)
     Route::get('/verify-email/{id}/{hash}', \Modules\Customer\Http\Controllers\Auth\VerifyEmailController::class)
         ->middleware(['signed', 'throttle:6,1'])

@@ -21,7 +21,7 @@ class SettingController extends Controller
     public function index(): View
     {
         $groups = collect($this->settingService->grouped())
-            ->reject(fn ($settings, $groupName) => in_array(strtolower((string) $groupName), ['seo', 'general', 'contact', 'announcement'], true))
+            ->reject(fn ($settings, $groupName) => in_array(strtolower((string) $groupName), ['seo', 'general', 'contact', 'announcement', 'payment_gateways'], true))
             ->all();
 
         return view('admin::settings.index', [

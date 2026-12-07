@@ -166,45 +166,141 @@
                                 $paymentStatus = $payment->status->value;
                                 $paymentTheme = match ($paymentStatus) {
                                     'paid' => 'success',
-                                    'partially_paid' => 'warning',
+                                    'partially_paid' => 'info',
+                                    'pending' => 'warning text-dark',
                                     'failed', 'cancelled' => 'danger',
                                     'refund_pending' => 'warning',
                                     'refunded', 'partially_refunded' => 'dark',
                                     default => 'secondary',
                                 };
+                                $payload = is_array($payment->provider_payload) ? $payment->provider_payload : [];
+                                $proofMeta = is_array($payload['proof'] ?? null) ? $payload['proof'] : null;
+                                $proofUrl = $proofMeta && !empty($proofMeta['path'])
+                                    ? route('admin.orders.payments.proof', [$order, $payment])
+                                    : null;
+                                $proofIsPdf = $proofMeta && str_contains(strtolower((string) ($proofMeta['mime_type'] ?? '')), 'pdf');
+                                $methodEnum = \App\Enums\PaymentMethod::tryFrom((string) $payment->method);
                             @endphp
                             <tr>
                                 <td>
-                                    <strong>{{ strtoupper($payment->method) }}</strong>
+                                    <strong>{{ $methodEnum?->label() ?? strtoupper($payment->method) }}</strong>
                                     @if($payment->provider_transaction_id)
-                                        <div><code class="small">{{ $payment->provider_transaction_id }}</code></div>
+                                        <div class="mt-1"><span class="text-muted small">TrxID:</span> <code class="small font-weight-bold text-dark">{{ $payment->provider_transaction_id }}</code></div>
+                                    @endif
+
+                                    @if($payment->method === 'bkash_personal')
+                                        @if(!empty($payload['sender_number']))
+                                            <div class="small text-muted">Sender bKash: <strong class="text-dark font-mono">{{ $payload['sender_number'] }}</strong></div>
+                                        @endif
+                                        @if(!empty($payload['store_bkash_number']))
+                                            <div class="small text-muted">Sent To: <span>{{ $payload['store_bkash_number'] }}</span></div>
+                                        @endif
+                                    @elseif($payment->method === 'bank_transfer')
+                                        @if(!empty($payload['bank_name']))
+                                            <div class="small text-muted">Bank: <strong class="text-dark">{{ $payload['bank_name'] }}</strong> @if(!empty($payload['account_number']))({{ $payload['account_number'] }})@endif</div>
+                                        @endif
+                                        @if(!empty($payload['sender_name']))
+                                            <div class="small text-muted">Sender: <strong class="text-dark">{{ $payload['sender_name'] }}</strong></div>
+                                        @endif
+                                        @if(!empty($payload['transfer_type']))
+                                            <div class="small text-muted">Channel: {{ $payload['transfer_type'] === 'branch_deposit' ? 'Branch Deposit Slip' : 'iBanking / App' }}</div>
+                                        @endif
+                                    @elseif($payment->method === 'bkash_merchant')
+                                        @if($payment->provider_reference)
+                                            <div class="small text-muted">Payment ID: <code class="small">{{ $payment->provider_reference }}</code></div>
+                                        @endif
+                                        @if(!empty($payload['customer_msisdn']))
+                                            <div class="small text-muted">Customer Wallet: <span class="font-mono">{{ $payload['customer_msisdn'] }}</span></div>
+                                        @endif
+                                    @endif
+
+                                    @if(!empty($payload['rejection']['reason']))
+                                        <div class="alert alert-danger py-1 px-2 mt-1 mb-0 small">
+                                            <strong>Rejected:</strong> {{ $payload['rejection']['reason'] }}
+                                        </div>
+                                    @endif
+
+                                    @if($proofUrl)
+                                        <div class="mt-2">
+                                            @if($proofIsPdf)
+                                                <a href="{{ $proofUrl }}" target="_blank" class="btn btn-xs btn-outline-info font-weight-bold">
+                                                    <i class="fas fa-file-pdf mr-1"></i> View Payment Slip (PDF)
+                                                </a>
+                                            @else
+                                                <button type="button"
+                                                        class="btn btn-xs btn-outline-primary font-weight-bold js-view-proof"
+                                                        data-proof-url="{{ $proofUrl }}">
+                                                    <i class="fas fa-image mr-1"></i> View Screenshot Proof
+                                                </button>
+                                            @endif
+                                        </div>
                                     @endif
                                 </td>
-                                <td><span class="badge badge-{{ $paymentTheme }}">{{ strtoupper(str_replace('_', ' ', $paymentStatus)) }}</span></td>
-                                <td class="text-right">{{ $order->currency }} {{ number_format((float) $payment->amount, 0) }}</td>
+                                <td class="align-top"><span class="badge badge-{{ $paymentTheme }}">{{ strtoupper(str_replace('_', ' ', $paymentStatus)) }}</span></td>
+                                <td class="text-right align-top font-weight-bold">{{ $order->currency }} {{ number_format((float) $payment->amount, 0) }}</td>
                             </tr>
                             @if (in_array($paymentStatus, ['pending', 'unpaid', 'failed'], true) && auth('admin')->user()?->can('orders.update'))
                                 <tr class="bg-light">
-                                    <td colspan="3">
-                                        <form method="POST" action="{{ route('admin.orders.payments.verify', [$order, $payment]) }}" class="mb-0">
+                                    <td colspan="3" class="p-3">
+                                        <form method="POST" action="{{ route('admin.orders.payments.verify', [$order, $payment]) }}" class="mb-2">
                                             @csrf
                                             @method('PATCH')
                                             <div class="form-row align-items-end">
                                                 <div class="col-md-5 mb-2">
-                                                    <label class="small mb-1">Provider transaction ID</label>
-                                                    <input name="provider_transaction_id" class="form-control form-control-sm" maxlength="120" autocomplete="off">
+                                                    <label class="small mb-1">Provider Transaction ID</label>
+                                                    <input name="provider_transaction_id"
+                                                           value="{{ $payment->provider_transaction_id ?? ($payload['submitted_trx_id'] ?? '') }}"
+                                                           class="form-control form-control-sm"
+                                                           maxlength="120"
+                                                           autocomplete="off">
                                                 </div>
                                                 <div class="col-md-4 mb-2">
                                                     <label class="small mb-1">Reference</label>
-                                                    <input name="provider_reference" class="form-control form-control-sm" maxlength="120" autocomplete="off">
+                                                    <input name="provider_reference"
+                                                           value="{{ $payment->provider_reference ?? ($payload['sender_number'] ?? $payload['sender_name'] ?? '') }}"
+                                                           class="form-control form-control-sm"
+                                                           maxlength="120"
+                                                           autocomplete="off">
                                                 </div>
                                                 <div class="col-md-3 mb-2">
-                                                    <button class="btn btn-success btn-sm btn-block" onclick="return confirm('Confirm that this payment was verified with the provider?')">
-                                                        <i class="fas fa-check mr-1"></i> Verify paid
+                                                    <button class="btn btn-success btn-sm btn-block font-weight-bold" onclick="return confirm('আপনি কি নিশ্চিত যে এই পেমেন্টটি সঠিকভাবে রিসিভ হয়েছে?')">
+                                                        <i class="fas fa-check mr-1"></i> Approve Paid
                                                     </button>
                                                 </div>
                                             </div>
+                                            @if ($order->status->value === 'pending')
+                                                <div class="custom-control custom-checkbox mt-1">
+                                                    <input type="hidden" name="auto_confirm_order" value="0">
+                                                    <input type="checkbox" class="custom-control-input" id="autoConfirmOrder{{ $payment->id }}" name="auto_confirm_order" value="1" checked>
+                                                    <label class="custom-control-label small text-muted" for="autoConfirmOrder{{ $payment->id }}">
+                                                        অনুমোদনের সাথে সাথে অর্ডারটি <strong>Confirmed</strong> করুন
+                                                    </label>
+                                                </div>
+                                            @endif
                                         </form>
+
+                                        @if ($paymentStatus !== 'failed')
+                                            <div class="border-top pt-2 mt-2">
+                                                <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" data-toggle="collapse" data-target="#rejectForm{{ $payment->id }}">
+                                                    <i class="fas fa-times-circle mr-1"></i> Reject Payment
+                                                </button>
+                                                <div id="rejectForm{{ $payment->id }}" class="collapse mt-2">
+                                                    <form method="POST" action="{{ route('admin.orders.payments.reject', [$order, $payment]) }}" class="mb-0">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="text" name="reason" class="form-control" required maxlength="500"
+                                                                   placeholder="বাতিলের কারণ লিখুন (যেমন: TrxID মেলেনি / টাকা আসেনি / ভুয়া রসিদ)">
+                                                            <div class="input-group-append">
+                                                                <button type="submit" class="btn btn-danger font-weight-bold" onclick="return confirm('এই পেমেন্টটি Reject করবেন?')">
+                                                                    Confirm Reject
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @endif
@@ -383,6 +479,29 @@
         </div>
     </div>
 </div>
+
+{{-- Payment Proof Lightbox Modal --}}
+<div class="modal fade" id="paymentProofModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-receipt mr-1 text-primary"></i> Payment Proof Screenshot</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center bg-light">
+                <img id="paymentProofModalImg" src="" alt="Payment Proof" class="img-fluid rounded border" style="max-height: 75vh;">
+            </div>
+            <div class="modal-footer justify-content-between">
+                <a id="paymentProofModalLink" href="#" target="_blank" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-external-link-alt mr-1"></i> Open in New Tab
+                </a>
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 @stop
 
 @section('js')
@@ -390,6 +509,22 @@
     window.OrderAdminShow = { reloadAfterUpdate: true };
 
     document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.js-view-proof').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const url = this.getAttribute('data-proof-url');
+                const img = document.getElementById('paymentProofModalImg');
+                const link = document.getElementById('paymentProofModalLink');
+                if (url && img && link) {
+                    img.src = url;
+                    link.href = url;
+                    if (window.jQuery && typeof window.jQuery('#paymentProofModal').modal === 'function') {
+                        window.jQuery('#paymentProofModal').modal('show');
+                    } else {
+                        window.open(url, '_blank');
+                    }
+                }
+            });
+        });
         const searchInput = document.getElementById('customerSearchInput');
         const resultsBox = document.getElementById('customerSearchResults');
         const selectedBox = document.getElementById('selectedCustomerBox');

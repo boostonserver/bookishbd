@@ -31,8 +31,17 @@
         </div>
         <div class="md:text-right">
             <span class="font-bold text-text-brown uppercase block mb-1">পেমেন্ট:</span>
-            <p>{{ $order->payment_method->label() }}</p>
+            <p>{{ $order->payment_method->bengaliLabel() }}</p>
             <p>{{ str($order->payment_status->value)->headline() }}</p>
+            @php
+                $latestInvoicePayment = $order->payments
+                    ->where('method', '!=', \App\Enums\PaymentMethod::Wallet->value)
+                    ->sortByDesc('id')
+                    ->first();
+            @endphp
+            @if($latestInvoicePayment?->provider_transaction_id)
+                <p class="font-mono text-[10px] text-text-gold">TrxID: {{ $latestInvoicePayment->provider_transaction_id }}</p>
+            @endif
             <p class="mt-1 font-bold">Order type: {{ str($order->order_kind)->headline() }}</p>
             @if($order->contains_preorder && $order->preorder_fulfillment_status)
                 <p>Pre-order: {{ str($order->preorder_fulfillment_status)->headline() }}</p>

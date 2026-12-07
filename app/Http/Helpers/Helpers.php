@@ -29,6 +29,7 @@ if (! function_exists('setting_group_icon')) {
             'general' => 'fas fa-cog',
             'ecommerce' => 'fas fa-shopping-cart',
             'checkout' => 'fas fa-credit-card',
+            'payment_gateways' => 'fas fa-money-check-alt',
             'pre_order' => 'fas fa-calendar-check',
             'inventory' => 'fas fa-boxes',
             'shipping' => 'fas fa-truck',

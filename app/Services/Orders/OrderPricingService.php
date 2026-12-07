@@ -12,6 +12,7 @@ use App\Models\Offer;
 use App\Models\Product;
 use App\Services\Coupon\CouponService;
 use App\Services\Offer\OfferPricingService;
+use App\Services\Payment\PaymentGatewayService;
 use App\Services\PreOrder\PreOrderService;
 use App\Support\Money;
 use Illuminate\Support\Collection;
@@ -48,6 +49,7 @@ final class OrderPricingService
         ?int $customerId = null,
         ?string $customerEmail = null,
         ?string $customerPhone = null,
+        string $preOrderPaymentOption = 'full',
     ): array {
         $subtotal = 0;
         $offerDiscount = 0;
@@ -256,23 +258,46 @@ final class OrderPricingService
             : 0;
 
         $isSundarban = $shippingMethod === 'courier_sundarban';
-        $requiresFullAdvance = $paymentMethod !== PaymentMethod::CashOnDelivery || $isSundarban;
+        $allowPreOrderAdvanceOnline = app(PaymentGatewayService::class)->allowPreOrderAdvanceOnline();
 
-        if ($requiresFullAdvance) {
-            $requiredOnlineAdvance = max(0, $grandTotal - $walletDeduction);
-            $amountDueNow = $requiredOnlineAdvance;
-            $balanceDue = 0;
-        } else {
+        $payPreOrderAdvanceOnlyViaOnline = $containsPreorder
+            && $paymentMethod !== PaymentMethod::CashOnDelivery
+            && ! $isSundarban
+            && $allowPreOrderAdvanceOnline
+            && $preOrderPaymentOption === 'advance';
+
+        if ($paymentMethod === PaymentMethod::CashOnDelivery && ! $isSundarban) {
             $baseAdvance = $preorderAdvance + $preorderShipping;
             $requiredOnlineAdvance = max(0, $baseAdvance - $walletDeduction);
             $amountDueNow = $requiredOnlineAdvance;
             $remainingPayable = max(0, $grandTotal - $walletDeduction);
             $balanceDue = max(0, $remainingPayable - $amountDueNow);
+            $effectivePreOrderOption = $baseAdvance > 0 ? 'advance' : 'full';
+        } elseif ($payPreOrderAdvanceOnlyViaOnline) {
+            $baseAdvance = $preorderAdvance + $preorderShipping;
+            if ($baseAdvance > 0) {
+                $requiredOnlineAdvance = max(0, $baseAdvance - $walletDeduction);
+                $amountDueNow = $requiredOnlineAdvance;
+                $remainingPayable = max(0, $grandTotal - $walletDeduction);
+                $balanceDue = max(0, $remainingPayable - $amountDueNow);
+                $effectivePreOrderOption = 'advance';
+            } else {
+                $requiredOnlineAdvance = max(0, $grandTotal - $walletDeduction);
+                $amountDueNow = $requiredOnlineAdvance;
+                $balanceDue = 0;
+                $effectivePreOrderOption = 'full';
+            }
+        } else {
+            $requiredOnlineAdvance = max(0, $grandTotal - $walletDeduction);
+            $amountDueNow = $requiredOnlineAdvance;
+            $balanceDue = 0;
+            $effectivePreOrderOption = 'full';
         }
 
         $isFullyPaidByWallet = ($walletDeduction > 0 && $walletDeduction >= $grandTotal);
-        $requiresOnlinePayment = !$isFullyPaidByWallet && (
-            ($paymentMethod === PaymentMethod::CashOnDelivery && $requiredOnlineAdvance > 0) || $isSundarban
+        $requiresOnlinePayment = ! $isFullyPaidByWallet && (
+            $paymentMethod === PaymentMethod::CashOnDelivery
+            && ($requiredOnlineAdvance > 0 || $isSundarban)
         );
 
         return [
@@ -301,6 +326,7 @@ final class OrderPricingService
             'contains_combo' => $containsCombo,
             'order_kind' => $this->orderKind($lines),
             'requires_online_payment' => $requiresOnlinePayment,
+            'effective_pre_order_payment_option' => $effectivePreOrderOption,
             'lines' => $lines,
             'applied_offers' => $appliedOffers,
         ];

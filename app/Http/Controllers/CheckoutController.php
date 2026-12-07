@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\DTO\CheckoutData;
+use App\Exceptions\CheckoutException;
+use App\Http\Requests\Storefront\Checkout\QuoteCheckoutRequest;
+use App\Http\Requests\Storefront\Checkout\StoreCheckoutRequest;
+use App\Models\Product;
+use App\Services\Cart\SessionCartService;
+use App\Services\Orders\CheckoutService;
+use App\Services\SettingService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use RealRashid\SweetAlert\Facades\Alert;
+
+final class CheckoutController extends Controller
+{
+    public function __construct(private readonly SettingService $settings)
+    {
+    }
+
+    public function show(Request $request, SessionCartService $cart): View|RedirectResponse
+    {
+        if (! $this->guestCheckoutAllowed($request)) {
+            return redirect()->route('customer.login')->with(
+                'warning',
+                'Checkout করতে customer account-এ login করুন।'
+            );
+        }
+
+        $direct = $request->query('mode') === 'direct';
+        $rawItems = $direct
+            ? (array) $request->session()->get('checkout.direct_items', [])
+            : (array) $request->session()->get(SessionCartService::SESSION_KEY, []);
+        $rawCombos = $direct
+            ? []
+            : (array) $request->session()->get(SessionCartService::COMBO_SESSION_KEY, []);
+
+        if ($rawItems === [] && $rawCombos === []) {
+            Alert::warning('কার্ট খালি', 'আপনার কার্টে কোনো পণ্য নেই।');
+
+            return redirect()->route('index')->with('warning', 'আপনার কার্টে কোনো পণ্য নেই।');
+        }
+
+        $snapshot = $cart->snapshot(
+            $rawItems,
+            $rawCombos,
+            $request->user('customer')?->getKey(),
+        );
+
+        if (! $direct) {
+            $request->session()->put(SessionCartService::SESSION_KEY, $snapshot['session_items']);
+            $request->session()->put(SessionCartService::COMBO_SESSION_KEY, $snapshot['session_combos']);
+        }
+
+        $cartData = $snapshot['data'];
+
+        if ($cartData['is_empty'] || ! $cartData['can_checkout']) {
+            return redirect()->route('index')->with(
+                'warning',
+                'কার্টের একটি বা একাধিক পণ্য বর্তমানে checkout-এর জন্য পাওয়া যাচ্ছে না।'
+            );
+        }
+
+        $idempotencyKey = $request->session()->get('checkout.idempotency_key');
+        if (! is_string($idempotencyKey) || ! Str::isUuid($idempotencyKey)) {
+            $idempotencyKey = (string) Str::uuid();
+            $request->session()->put('checkout.idempotency_key', $idempotencyKey);
+        }
+
+        $cartItems = collect($cartData['items']);
+        $customer = $request->user('customer');
+        $termsRequired = (bool) $this->settings->get('terms_acceptance_required', true);
+
+        return view('checkout.index', compact(
+            'cartItems',
+            'cartData',
+            'idempotencyKey',
+            'customer',
+            'termsRequired',
+        ));
+    }
+
+    public function buyNow(Request $request, Product $product, SessionCartService $cart): RedirectResponse
+    {
+        if (! $this->guestCheckoutAllowed($request)) {
+            return redirect()->route('customer.login')->with(
+                'warning',
+                'সরাসরি checkout করতে customer account-এ login করুন।'
+            );
+        }
+
+        $data = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        try {
+            $resolvedProduct = $cart->findPublishedProduct((int) $product->getKey());
+            $snapshot = $cart->snapshot(
+                [$resolvedProduct->id => (int) $data['quantity']],
+                [],
+                $request->user('customer')?->getKey(),
+            );
+        } catch (ValidationException $exception) {
+            throw $exception;
+        }
+
+        if (! $snapshot['data']['can_checkout']) {
+            throw ValidationException::withMessages([
+                'quantity' => ['পণ্যটির চাওয়া পরিমাণ বর্তমানে অর্ডার করা যাচ্ছে না।'],
+            ]);
+        }
+
+        $request->session()->put('checkout.direct_items', [
+            $resolvedProduct->id => (int) $data['quantity'],
+        ]);
+
+        return redirect()->route('checkout.show', ['mode' => 'direct']);
+    }
+
+    public function quote(QuoteCheckoutRequest $request, CheckoutService $checkout): JsonResponse
+    {
+        if (! $this->guestCheckoutAllowed($request)) {
+            return response()->json([
+                'message' => 'Guest checkout is disabled. Please sign in to your customer account.',
+            ], 403);
+        }
+
+        try {
+            $data = CheckoutData::forQuote(
+                $request->validated(),
+                $request->user('customer')?->getKey(),
+                $request->ip(),
+                $request->userAgent(),
+            );
+
+            return response()->json(['data' => $checkout->quote($data)])
+                ->header('Cache-Control', 'no-store');
+        } catch (CheckoutException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'errors' => $exception->errors,
+            ], 422);
+        }
+    }
+
+    public function store(StoreCheckoutRequest $request, CheckoutService $checkout): JsonResponse
+    {
+        if (! $this->guestCheckoutAllowed($request)) {
+            return response()->json([
+                'message' => 'Guest checkout is disabled. Please sign in to your customer account.',
+            ], 403);
+        }
+
+        try {
+            $data = CheckoutData::fromArray(
+                $request->validated(),
+                $request->user('customer')?->getKey(),
+                $request->ip(),
+                $request->userAgent(),
+            );
+
+            $order = $checkout->placeOrder($data);
+
+            $trackingUrl = route('orders.track', ['order' => $order->order_number]);
+            $invoiceUrl = route('orders.invoice', [
+                'order' => $order,
+                'token' => $order->access_token,
+            ]);
+
+            $request->session()->forget([
+                SessionCartService::SESSION_KEY,
+                SessionCartService::COMBO_SESSION_KEY,
+                'checkout.direct_items',
+                'checkout.idempotency_key',
+            ]);
+
+            $request->session()->put('recent_order_id', $order->id);
+            $request->session()->flash('recent_invoice_url', $invoiceUrl);
+
+            return response()->json([
+                'message' => 'Order placed successfully.',
+                'data' => [
+                    'order_number' => $order->order_number,
+                    'tracking_url' => $trackingUrl,
+                    'redirect_url' => $trackingUrl,
+                    'invoice_url' => $invoiceUrl,
+                ],
+            ], 201)->header('Cache-Control', 'no-store');
+        } catch (CheckoutException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'errors' => $exception->errors,
+            ], 422);
+        }
+    }
+    private function guestCheckoutAllowed(Request $request): bool
+    {
+        return $request->user('customer') !== null
+            || (bool) $this->settings->get('guest_checkout_enabled', true);
+    }
+
+}

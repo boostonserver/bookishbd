@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Luxury 24k Gold Gradient -->
+    <linearGradient id="goldSpine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0B3"/>
+      <stop offset="25%" stop-color="#E8C359"/>
+      <stop offset="50%" stop-color="#C29424"/>
+      <stop offset="75%" stop-color="#DFB94D"/>
+      <stop offset="100%" stop-color="#8F630B"/>
+    </linearGradient>
+
+    <linearGradient id="goldGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE89C"/>
+      <stop offset="50%" stop-color="#D9A832"/>
+      <stop offset="100%" stop-color="#A17410"/>
+    </linearGradient>
+
+    <linearGradient id="darkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141311"/>
+      <stop offset="100%" stop-color="#080807"/>
+    </linearGradient>
+
+    <!-- Subtle Drop Shadow -->
+    <filter id="goldShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#C29424" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Background for standalone viewing (optional) -->
+  <rect width="500" height="500" rx="40" fill="url(#darkBg)"/>
+
+  <!-- Main 'B' Bookshelf Mark Group -->
+  <g filter="url(#goldShadow)" transform="translate(65, 45)">
+    <!-- Top Shelf Books (Outside Upper Shelf) -->
+    <!-- Book 1 (Vertical) -->
+    <rect x="25" y="0" width="18" height="55" rx="3" fill="url(#goldSpine)"/>
+    <line x1="28" y1="12" x2="40" y2="12" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="28" y1="18" x2="40" y2="18" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="28" y1="24" x2="40" y2="24" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="28" y1="30" x2="40" y2="30" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="28" y1="36" x2="40" y2="36" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="28" y1="42" x2="40" y2="42" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Book 2 (Vertical) -->
+    <rect x="49" y="0" width="18" height="55" rx="3" fill="url(#goldSpine)"/>
+    <line x1="52" y1="12" x2="64" y2="12" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="52" y1="18" x2="64" y2="18" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="52" y1="24" x2="64" y2="24" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="52" y1="30" x2="64" y2="30" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="52" y1="36" x2="64" y2="36" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="52" y1="42" x2="64" y2="42" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Book 3 (Vertical) -->
+    <rect x="73" y="0" width="18" height="55" rx="3" fill="url(#goldSpine)"/>
+    <line x1="76" y1="12" x2="88" y2="12" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="76" y1="18" x2="88" y2="18" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="76" y1="24" x2="88" y2="24" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="76" y1="30" x2="88" y2="30" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="76" y1="36" x2="88" y2="36" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="76" y1="42" x2="88" y2="42" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Book 4 (Vertical) -->
+    <rect x="97" y="0" width="18" height="55" rx="3" fill="url(#goldSpine)"/>
+    <line x1="100" y1="12" x2="112" y2="12" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="100" y1="18" x2="112" y2="18" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="100" y1="24" x2="112" y2="24" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="100" y1="30" x2="112" y2="30" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="100" y1="36" x2="112" y2="36" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="100" y1="42" x2="112" y2="42" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Book 5 (Horizontal Lying on top shelf) -->
+    <rect x="122" y="38" width="56" height="17" rx="3" fill="url(#goldSpine)"/>
+    <line x1="130" y1="46" x2="170" y2="46" stroke="#141311" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- MAIN 'B' BOOKSHELF FRAME -->
+    <path d="
+      M 10 55
+      L 180 55
+      C 260 55, 305 95, 305 160
+      C 305 210, 265 240, 205 245
+      C 275 250, 320 285, 320 350
+      C 320 420, 260 460, 180 460
+      L 10 460
+      Z
+      
+      M 32 77
+      L 32 225
+      L 175 225
+      C 235 225, 282 195, 282 155
+      C 282 105, 240 77, 175 77
+      Z
+
+      M 32 247
+      L 32 438
+      L 175 438
+      C 240 438, 297 405, 297 350
+      C 297 295, 245 247, 175 247
+      Z
+    " fill="url(#goldSpine)" fill-rule="evenodd"/>
+
+    <!-- MIDDLE SHELF BOOKS (Inside Top Chamber) -->
+    <!-- Middle Shelf Book 1 -->
+    <rect x="65" y="165" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="68" y1="175" x2="80" y2="175" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="68" y1="183" x2="80" y2="183" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="68" y1="191" x2="80" y2="191" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="68" y1="199" x2="80" y2="199" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="68" y1="207" x2="80" y2="207" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="68" y1="215" x2="80" y2="215" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Middle Shelf Book 2 -->
+    <rect x="89" y="165" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="92" y1="175" x2="104" y2="175" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="92" y1="183" x2="104" y2="183" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="92" y1="191" x2="104" y2="191" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="92" y1="199" x2="104" y2="199" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="92" y1="207" x2="104" y2="207" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="92" y1="215" x2="104" y2="215" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Middle Shelf Book 3 -->
+    <rect x="113" y="165" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="116" y1="175" x2="128" y2="175" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="116" y1="183" x2="128" y2="183" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="116" y1="191" x2="128" y2="191" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="116" y1="199" x2="128" y2="199" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="116" y1="207" x2="128" y2="207" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="116" y1="215" x2="128" y2="215" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Middle Shelf Book 4 (Leaning Book) -->
+    <g transform="translate(133, 168) rotate(16)">
+      <rect x="0" y="0" width="18" height="58" rx="3" fill="url(#goldSpine)"/>
+      <line x1="3" y1="10" x2="15" y2="10" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="18" x2="15" y2="18" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="26" x2="15" y2="26" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="34" x2="15" y2="34" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="42" x2="15" y2="42" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="50" x2="15" y2="50" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- BOTTOM SHELF BOOKS (Inside Lower Chamber) -->
+    <!-- Bottom Book 1 (Horizontal Flat) -->
+    <rect x="38" y="420" width="55" height="17" rx="3" fill="url(#goldSpine)"/>
+    <line x1="44" y1="428" x2="86" y2="428" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Bottom Book 2 (Leaning Left) -->
+    <g transform="translate(112, 380) rotate(-18)">
+      <rect x="0" y="0" width="18" height="58" rx="3" fill="url(#goldSpine)"/>
+      <line x1="3" y1="10" x2="15" y2="10" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="18" x2="15" y2="18" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="26" x2="15" y2="26" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="34" x2="15" y2="34" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="42" x2="15" y2="42" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="3" y1="50" x2="15" y2="50" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Bottom Book 3 (Vertical) -->
+    <rect x="116" y="378" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="119" y1="388" x2="131" y2="388" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="119" y1="396" x2="131" y2="396" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="119" y1="404" x2="131" y2="404" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="119" y1="412" x2="131" y2="412" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="119" y1="420" x2="131" y2="420" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="119" y1="428" x2="131" y2="428" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Bottom Book 4 (Vertical) -->
+    <rect x="140" y="378" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="143" y1="388" x2="155" y2="388" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="143" y1="396" x2="155" y2="396" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="143" y1="404" x2="155" y2="404" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="143" y1="412" x2="155" y2="412" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="143" y1="420" x2="155" y2="420" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="143" y1="428" x2="155" y2="428" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Bottom Book 5 (Vertical) -->
+    <rect x="164" y="378" width="18" height="60" rx="3" fill="url(#goldSpine)"/>
+    <line x1="167" y1="388" x2="179" y2="388" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="167" y1="396" x2="179" y2="396" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="167" y1="404" x2="179" y2="404" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="167" y1="412" x2="179" y2="412" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="167" y1="420" x2="179" y2="420" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="167" y1="428" x2="179" y2="428" stroke="#141311" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg>

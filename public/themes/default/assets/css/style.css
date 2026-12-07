@@ -1,0 +1,4448 @@
+/* Custom styles for Granthobazar - Luxury Bengali Typography */
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/HindSiliguri-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/HindSiliguri-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/HindSiliguri-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hind Siliguri';
+  src: url('/fonts/hind-siliguri/HindSiliguri-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Universal 100% Global Typography Lockdown (Hind Siliguri) */
+html,
+body,
+button:not(.fa):not(.fas):not(.far):not(.fab):not([class*="fa-"]),
+input,
+select,
+textarea,
+optgroup,
+h1, h2, h3, h4, h5, h6,
+p,
+span:not(.fa):not(.fas):not(.far):not(.fab):not([class*="fa-"]),
+a:not(.fa):not(.fas):not(.far):not(.fab):not([class*="fa-"]),
+li,
+td,
+th,
+div:not(.fa):not(.fas):not(.far):not(.fab):not([class*="fa-"]),
+label,
+strong,
+b,
+em,
+small,
+.font-sans,
+.font-serif,
+.font-bengali {
+  font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+i.fas, i.far, i.fab, i.fa, [class*="fa-"] {
+  font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', 'FontAwesome' !important;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+body {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  background-color: #FDFBF7;
+  color: #2C2213;
+  overflow-x: clip !important;
+  min-height: 100vh;
+  position: relative;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.font-serif {
+  font-family: 'Hind Siliguri', sans-serif !important;
+}
+
+/* Glass panel components */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.04);
+}
+
+.glass-panel-dark {
+  background: rgba(18, 18, 18, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.12);
+}
+
+.glass-panel-gold {
+  background: rgba(241, 195, 118, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 6px 20px 0 rgba(241, 195, 118, 0.15);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(241, 195, 118, 0.6);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #121212;
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Royal Gold Utilities */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FFF0B3, #E8C96A, #C29424);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #C29424 0%, #E8C96A 50%, #C29424 100%);
+}
+
+/* ==========================================================================
+   GRANTHOBAZAR MASTER LUXURY HEADER SYSTEM
+   ========================================================================== */
+
+/* Top Announcement Ribbon */
+.bb-announcement-wrapper {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  min-height: 38px !important;
+}
+
+.bb-announcement-bar {
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 24px !important;
+  background-color: #FAF5EA !important;
+  border: none !important;
+  border-radius: 0 0 16px 16px !important;
+  color: #6D4C0A !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  padding: 7px 24px !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  transition: all 0.3s ease !important;
+  min-height: 38px !important;
+}
+
+.bb-announcement-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+.bb-announcement-center {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+.bb-announcement-badge {
+  background-color: rgba(138, 99, 21, 0.12) !important;
+  border: none !important;
+  color: #6D4C0A !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 3px 12px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.bb-announcement-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+/* Main Dark Navigation Header */
+.bb-main-header {
+  background-color: #0A0908 !important;
+  color: #FAF5EA !important;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.4) !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1050 !important;
+  padding: 14px 24px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
+  transform: translateZ(0) !important;
+  will-change: transform !important;
+}
+
+.bb-header-container {
+  max-width: 1250px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+}
+
+/* Standardized Brand Logo */
+.bb-brand-logo-link {
+  display: flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+  min-height: 54px !important;
+}
+
+.bb-logo-img {
+  height: 60px !important;
+  max-height: 66px !important;
+  width: auto !important;
+  max-width: 240px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  display: block !important;
+}
+
+@media (max-width: 768px) {
+  .bb-logo-img {
+    height: 40px !important;
+    max-height: 44px !important;
+    max-width: 170px !important;
+  }
+}
+
+/* Search Box */
+.bb-search-box {
+  flex: 1 !important;
+  max-width: 520px !important;
+  margin: 0 24px !important;
+  position: relative !important;
+}
+
+.bb-search-input {
+  width: 100% !important;
+  background-color: #181512 !important;
+  color: #FAF5EA !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  border: 1px solid rgba(201, 168, 76, 0.45) !important;
+  border-radius: 12px !important;
+  padding: 10px 44px 10px 18px !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4) !important;
+}
+
+.bb-search-input:focus {
+  border-color: #E8C96A !important;
+  background-color: #201C18 !important;
+  box-shadow: 0 0 15px rgba(201, 168, 76, 0.3) !important;
+}
+
+.bb-search-input::placeholder {
+  color: #A89882 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+}
+
+.bb-search-btn {
+  position: absolute !important;
+  right: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: #C9A84C !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: color 0.2s ease !important;
+}
+
+.bb-search-btn:hover {
+  color: #FCE694 !important;
+}
+
+/* Action Buttons */
+.bb-actions-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-action-pill {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 16px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #FAF5EA !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.bb-action-pill:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(201, 168, 76, 0.6) !important;
+  color: #FCE694 !important;
+}
+
+.bb-cart-badge {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #C29424 0%, #E8C96A 50%, #C29424 100%) !important;
+  color: #0A0908 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+}
+
+/* Sub Navigation */
+.bb-subnav {
+  max-width: 1250px !important;
+  margin: 12px auto 0 auto !important;
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+}
+
+.bb-subnav-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 32px !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-subnav-link {
+  color: #D4C5A9 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: color 0.2s ease !important;
+}
+
+.bb-subnav-link:hover, .bb-subnav-link.active {
+  color: #FCE694 !important;
+}
+
+.bb-offer-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 14px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, rgba(194, 148, 36, 0.25), rgba(232, 201, 106, 0.15)) !important;
+  border: 1px solid rgba(201, 168, 76, 0.5) !important;
+  color: #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-offer-pill:hover {
+  filter: brightness(1.2) !important;
+  box-shadow: 0 0 12px rgba(201, 168, 76, 0.3) !important;
+}
+
+/* ==========================================================================
+   DYNAMIC DROPDOWN MENU SYSTEM (LUXURY GOLD & DARK)
+   ========================================================================== */
+.bb-subnav-dropdown {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.bb-dropdown-toggle {
+  cursor: pointer !important;
+}
+
+.bb-dropdown-caret {
+  display: inline-block !important;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  color: #C9A84C !important;
+  margin-left: 4px !important;
+}
+
+.bb-subnav-dropdown:hover .bb-dropdown-caret,
+.bb-subnav-dropdown.is-open .bb-dropdown-caret {
+  transform: rotate(180deg) !important;
+  color: #FCE694 !important;
+}
+
+.bb-dropdown-menu {
+  position: absolute !important;
+  top: 100% !important;
+  left: 0 !important;
+  min-width: 220px !important;
+  padding-top: 10px !important;
+  z-index: 1050 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(10px) !important;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease !important;
+  pointer-events: none !important;
+}
+
+.bb-subnav-dropdown:hover .bb-dropdown-menu,
+.bb-subnav-dropdown:focus-within .bb-dropdown-menu,
+.bb-subnav-dropdown.is-open .bb-dropdown-menu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) !important;
+  pointer-events: auto !important;
+}
+
+.bb-dropdown-inner {
+  background: linear-gradient(160deg, #1C1814 0%, #110F0D 100%) !important;
+  border: 1.5px solid rgba(201, 168, 76, 0.4) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(201, 168, 76, 0.15) !important;
+  padding: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.bb-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8.5px 14px !important;
+  border-radius: 9px !important;
+  color: #E6DCB8 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: all 0.18s ease !important;
+}
+
+.bb-dropdown-item:hover,
+.bb-dropdown-item.active {
+  background: linear-gradient(90deg, rgba(201, 168, 76, 0.2) 0%, rgba(201, 168, 76, 0.08) 100%) !important;
+  color: #FCE694 !important;
+  transform: translateX(4px) !important;
+  border-left: 2.5px solid #C9A84C !important;
+}
+
+.bb-dropdown-icon {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-dropdown-title {
+  flex-grow: 1 !important;
+}
+
+.bb-nav-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 1.5px 6px !important;
+  border-radius: 9999px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.2px !important;
+  margin-left: 4px !important;
+}
+
+/* Mobile Drawer Luxury Accordion & Submenu */
+.bb-drawer-parent-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.bb-drawer-parent-item {
+  cursor: pointer !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.bb-drawer-parent-item .bb-accordion-arrow {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.bb-drawer-parent-wrap.open .bb-accordion-arrow,
+.bb-drawer-parent-item.open .bb-accordion-arrow {
+  transform: rotate(180deg) !important;
+  color: #FCE694 !important;
+}
+
+.bb-drawer-accordion-btn {
+  background: rgba(201, 168, 76, 0.12) !important;
+  border: 1px solid rgba(201, 168, 76, 0.3) !important;
+  color: #E8C96A !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-drawer-accordion-btn:hover {
+  background: rgba(201, 168, 76, 0.25) !important;
+  border-color: #E8C96A !important;
+  color: #FFFFFF !important;
+}
+
+.bb-drawer-sub-menu {
+  display: none !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding: 4px 0 6px 14px !important;
+  margin-left: 10px !important;
+  border-left: 2px solid rgba(201, 168, 76, 0.35) !important;
+}
+
+.bb-drawer-parent-wrap.open .bb-drawer-sub-menu,
+.bb-drawer-sub-menu.open {
+  display: flex !important;
+}
+
+.bb-drawer-sub-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 14px !important;
+  border-radius: 8px !important;
+  color: #D4C5A9 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-drawer-sub-bullet {
+  color: #C9A84C !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+}
+
+.bb-drawer-sub-link:hover,
+.bb-drawer-sub-link.active {
+  color: #FCE694 !important;
+  background: rgba(201, 168, 76, 0.15) !important;
+  border-color: rgba(201, 168, 76, 0.4) !important;
+  transform: translateX(4px) !important;
+}
+
+/* ==========================================================================
+   MOBILE NAVIGATION DRAWER SYSTEM
+   ========================================================================== */
+.bb-drawer-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  background-color: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  z-index: 999998 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.3s ease, visibility 0.3s ease !important;
+}
+
+.bb-drawer-overlay.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+.bb-mobile-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 82% !important;
+  max-width: 320px !important;
+  background-color: #0F0E0C !important;
+  border-right: 1px solid rgba(201, 168, 76, 0.4) !important;
+  box-shadow: none !important;
+  z-index: 999999 !important;
+  transform: translateX(-100%) !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease !important;
+  display: flex !important;
+  flex-direction: column !important;
+  color: #FAF5EA !important;
+}
+
+.bb-mobile-drawer.active {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  box-shadow: 15px 0 40px rgba(0, 0, 0, 0.85) !important;
+}
+
+.bb-drawer-header {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.bb-drawer-close {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #FAF5EA !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+}
+
+.bb-drawer-body {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  padding: 16px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(201, 168, 76, 0.35) transparent !important;
+}
+
+.bb-drawer-body::-webkit-scrollbar {
+  width: 4px !important;
+}
+
+.bb-drawer-body::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.bb-drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(201, 168, 76, 0.35) !important;
+  border-radius: 9999px !important;
+}
+
+.bb-drawer-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  color: #E8DCC8 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.bb-drawer-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  background: rgba(201, 168, 76, 0.12) !important;
+  border: 1px solid rgba(201, 168, 76, 0.3) !important;
+  color: #E8C96A !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-drawer-item:hover, .bb-drawer-item.active {
+  background: rgba(201, 168, 76, 0.15) !important;
+  color: #FAF5EA !important;
+  border-color: rgba(201, 168, 76, 0.5) !important;
+  transform: translateX(3px) !important;
+}
+
+.bb-drawer-item:hover .bb-drawer-icon,
+.bb-drawer-item.active .bb-drawer-icon {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+}
+
+.bb-drawer-footer {
+  padding: 16px 18px !important;
+  border-top: 1px solid rgba(201, 168, 76, 0.2) !important;
+  background: #080706 !important;
+}
+
+.bb-drawer-hotline-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #E8C96A !important;
+  text-decoration: none !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  padding: 8px 12px !important;
+  background: rgba(201, 168, 76, 0.1) !important;
+  border: 1px solid rgba(201, 168, 76, 0.3) !important;
+  border-radius: 10px !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-drawer-hotline-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+}
+
+.bb-drawer-trust-badge {
+  margin-top: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #E8D7BE !important;
+  line-height: 1.4 !important;
+}
+
+/* Hamburger button */
+.bb-hamburger-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(201, 168, 76, 0.35) !important;
+  color: #E8C96A !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-hamburger-btn:hover {
+  background: rgba(201, 168, 76, 0.15) !important;
+  color: #FAF5EA !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE HEADER MEDIA QUERIES (MOBILE & TABLET)
+   ========================================================================== */
+
+/* No Scrollbar Utility across all browsers */
+.bb-subnav::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.bb-subnav,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Mobile View (< 768px) */
+@media (max-width: 768px) {
+  .bb-announcement-wrapper {
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .bb-announcement-bar {
+    padding: 6px 12px !important;
+    font-size: 11.5px !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  .bb-announcement-left {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .bb-announcement-center,
+  .bb-announcement-right {
+    display: none !important;
+  }
+
+  .bb-main-header {
+    padding: 10px 12px !important;
+  }
+
+  .bb-header-container {
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .bb-logo-img {
+    height: 34px !important;
+    max-width: 140px !important;
+  }
+
+  .bb-actions-group {
+    gap: 6px !important;
+    margin-left: auto !important;
+  }
+
+  .bb-action-pill {
+    padding: 7px 8px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+    border-radius: 9px !important;
+  }
+
+  .bb-action-text {
+    display: none !important;
+  }
+
+  .bb-search-desktop {
+    display: none !important;
+  }
+
+  .bb-search-mobile-wrapper {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    position: relative !important;
+    z-index: 1050 !important;
+  }
+
+  .bb-subnav {
+    display: none !important;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus */
+  input,
+  select,
+  textarea,
+  .bb-search-input,
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"] {
+    font-size: 16px !important;
+  }
+}
+
+/* Tablet & Desktop (>= 769px) */
+@media (min-width: 769px) {
+  .bb-hamburger-btn,
+  .bb-drawer-overlay,
+  .bb-mobile-drawer {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .bb-search-mobile-wrapper {
+    display: none !important;
+  }
+
+  .bb-search-desktop {
+    display: flex !important;
+  }
+
+  .bb-subnav {
+    display: flex !important;
+    overflow: visible !important;
+  }
+}
+
+/* Tablet (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .bb-search-box {
+    max-width: 320px !important;
+    margin: 0 12px !important;
+  }
+
+  .bb-subnav-links {
+    gap: 22px !important;
+  }
+
+  .bb-action-pill {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* ==========================================================================
+   HOMEPAGE LUXURY SECTIONS & CARDS SYSTEM
+   ========================================================================== */
+
+/* ==========================================================================
+   HOMEPAGE LUXURY SECTIONS & CARDS SYSTEM
+   ========================================================================== */
+
+/* Section Headers */
+.bb-section-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid #EBE1CF !important;
+  min-height: 48px !important;
+}
+
+.bb-section-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #1A1612 !important;
+  line-height: 1.25 !important;
+  border-left: 4px solid #C9A84C !important;
+  padding-left: 12px !important;
+  margin: 0 !important;
+  min-height: 28px !important;
+}
+
+.bb-view-all-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 18px !important;
+  border-radius: 9999px !important;
+  background: #181512 !important;
+  border: 1px solid rgba(201, 168, 76, 0.45) !important;
+  color: #E8C96A !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  min-height: 34px !important;
+}
+
+.bb-view-all-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+  transform: translateX(2px) !important;
+  box-shadow: 0 4px 14px rgba(201, 168, 76, 0.35) !important;
+}
+
+/* Category Cards */
+.bb-category-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 16px !important;
+  padding: 18px 10px 14px 10px !important;
+  text-decoration: none !important;
+  text-align: center !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  min-height: 136px !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bb-category-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 10px 24px rgba(201, 168, 76, 0.14) !important;
+  background: #FAF7F0 !important;
+}
+
+.bb-category-icon-wrapper,
+.bb-category-icon-wrap {
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: #FAF5EA !important;
+  border: 1.5px solid #E5D5B8 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 8px !important;
+  transition: all 0.25s ease !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 2px 6px rgba(184, 142, 47, 0.08) !important;
+  color: #8C6314 !important;
+}
+
+.bb-category-card:hover .bb-category-icon-wrapper,
+.bb-category-card:hover .bb-category-icon-wrap {
+  border-color: #C9A84C !important;
+  background: #181512 !important;
+  color: #E8C96A !important;
+  transform: scale(1.06) !important;
+  box-shadow: 0 4px 14px rgba(24, 21, 18, 0.18) !important;
+}
+
+.bb-category-img,
+.bb-category-icon-wrapper img,
+.bb-category-icon-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  display: block !important;
+  transition: transform 0.3s ease !important;
+}
+
+.bb-category-card:hover .bb-category-img,
+.bb-category-card:hover .bb-category-icon-wrapper img,
+.bb-category-card:hover .bb-category-icon-wrap img {
+  transform: scale(1.08) !important;
+}
+
+.bb-category-name {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  line-height: 1.35 !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 4px !important;
+  transition: color 0.15s ease !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  min-height: 36px !important;
+  box-sizing: border-box !important;
+}
+
+.bb-category-card:hover .bb-category-name {
+  color: #9A7318 !important;
+}
+
+.bb-category-badge,
+.bb-category-count {
+  display: inline-block !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #8C7D6B !important;
+  background: #F4EFE6 !important;
+  border: 1px solid #EBE1CF !important;
+  padding: 2px 9px !important;
+  border-radius: 9999px !important;
+  margin-top: auto !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-category-card:hover .bb-category-badge,
+.bb-category-card:hover .bb-category-count {
+  background: #FAF5EA !important;
+  color: #8C6314 !important;
+  border-color: #D4B258 !important;
+}
+
+/* Book Product Cards */
+.bb-book-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+  position: relative !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-card {
+    border-radius: 14px !important;
+    padding: 10px !important;
+  }
+}
+
+.bb-book-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #D4B258 !important;
+  box-shadow: 0 10px 24px rgba(201, 168, 76, 0.16) !important;
+}
+
+/* Book Cover Container */
+.bb-book-cover-wrap {
+  width: 100% !important;
+  aspect-ratio: 1 / 1.45 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: #F8F5EE !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04) !important;
+  margin-bottom: 6px !important;
+  display: block !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-cover-wrap {
+    border-radius: 10px !important;
+    margin-bottom: 7px !important;
+    padding: 0 !important;
+  }
+}
+
+.bb-book-cover-link {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  text-decoration: none !important;
+}
+
+.bb-book-cover-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  display: block !important;
+  border-radius: 8px !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.bb-book-card:hover .bb-book-cover-img {
+  transform: scale(1.04) !important;
+}
+
+/* Quick View Overlay on Hover */
+.bb-book-quick-look {
+  position: absolute !important;
+  inset: 0 !important;
+  background: rgba(18, 16, 14, 0.65) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.2s ease, visibility 0.2s ease !important;
+  z-index: 5 !important;
+  text-decoration: none !important;
+}
+
+.bb-book-card:hover .bb-book-quick-look {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.bb-book-quick-look-btn {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #1A1612 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 5px 12px !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transform: translateY(3px) !important;
+  transition: transform 0.2s ease !important;
+}
+
+.bb-book-card:hover .bb-book-quick-look-btn {
+  transform: translateY(0) !important;
+}
+
+/* Badge */
+.bb-book-badge {
+  position: absolute !important;
+  top: 5px !important;
+  left: 5px !important;
+  background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
+  border: 1px solid rgba(201, 168, 76, 0.5) !important;
+  color: #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  padding: 1.5px 6px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
+  z-index: 3 !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-badge {
+    top: 6px !important;
+    left: 6px !important;
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+    border-radius: 5px !important;
+  }
+}
+
+.bb-book-badge-red {
+  background: linear-gradient(135deg, #A82020 0%, #D43838 100%) !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+
+/* Details Section */
+.bb-book-info,
+.bb-book-body {
+  padding: 0 2px !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.bb-book-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  line-height: 1.38 !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  margin-top: 2px !important;
+  margin-bottom: 2px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  height: 38px !important;
+  box-sizing: border-box !important;
+  transition: color 0.2s ease !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-title {
+    font-size: 13.5px !important;
+    line-height: 1.38 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-top: 3px !important;
+    margin-bottom: 2px !important;
+    height: 40px !important;
+  }
+}
+
+.bb-book-title a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+.bb-book-card:hover .bb-book-title {
+  color: #9A7318 !important;
+}
+
+.bb-book-meta {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  color: #524636 !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  padding: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 6px !important;
+  height: 18px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-meta {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 6px !important;
+    height: 20px !important;
+  }
+}
+
+/* Price and Action Row */
+.bb-book-footer {
+  margin-top: auto !important;
+  padding-top: 6px !important;
+  border-top: 1px solid #F0EAE1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+}
+
+.bb-book-price-block {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  min-width: 0 !important;
+}
+
+.bb-book-price {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #1A1612 !important;
+  line-height: 1.15 !important;
+}
+
+@media (min-width: 640px) {
+  .bb-book-price {
+    font-size: 15px !important;
+  }
+}
+
+.bb-book-compare-price {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 11px !important;
+  color: #59534B !important;
+  text-decoration: line-through !important;
+  line-height: 1.15 !important;
+}
+
+.bb-book-cart-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 4px 10px !important;
+  border-radius: 9999px !important;
+  background: #181512 !important;
+  color: #E8C96A !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(201, 168, 76, 0.35) !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-book-cart-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 3px 10px rgba(201, 168, 76, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ==========================================================================
+   OFFER & COMBO CARDS ARCHITECTURE
+   ========================================================================== */
+.bb-combos-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  column-gap: 16px !important;
+  row-gap: 28px !important;
+}
+
+@media (min-width: 640px) {
+  .bb-combos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .bb-combos-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bb-combos-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .bb-combos-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+
+.bb-combo-card {
+  position: relative !important;
+}
+
+.bb-combo-cover-wrap {
+  background: #F9F5EC !important;
+  position: relative !important;
+  aspect-ratio: 1 / 1.45 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+/* Custom Image (Boxset / Custom Cover) - Fills perfectly without side gaps */
+.bb-combo-cover-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  transition: transform 0.35s ease !important;
+}
+
+.bb-combo-card:hover .bb-combo-cover-img {
+  transform: scale(1.04) !important;
+}
+
+/* Combo Count Pill (Top-Right) */
+.bb-combo-count-badge {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  background: rgba(24, 21, 18, 0.82) !important;
+  color: #FCE694 !important;
+  border: 1px solid rgba(201, 168, 76, 0.45) !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  padding: 1.5px 6px !important;
+  border-radius: 9999px !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  z-index: 4 !important;
+}
+
+/* Multi-Book Automatic Collage / Fan (Inside 3:4 Portrait Cover Container) */
+.bb-combo-stack-wrap {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(ellipse at 50% 60%, #FFFFFF 15%, #F7F1E7 65%, #ECE2D4 100%) !important;
+  overflow: hidden !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.bb-combo-stack-img {
+  aspect-ratio: 1 / 1.45 !important;
+  object-fit: cover !important;
+  border-radius: 3px !important;
+  background: #FFFFFF !important;
+  image-rendering: -webkit-optimize-contrast !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18) !important;
+  transition: transform 0.35s ease !important;
+}
+
+.bb-stack-front {
+  position: relative !important;
+  z-index: 3 !important;
+  height: 84% !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+.bb-stack-back-left {
+  position: absolute !important;
+  left: 6px !important;
+  height: 76% !important;
+  z-index: 1 !important;
+  transform: rotate(-9deg) !important;
+  opacity: 0.95 !important;
+  box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.bb-stack-back-right {
+  position: absolute !important;
+  right: 6px !important;
+  height: 76% !important;
+  z-index: 2 !important;
+  transform: rotate(9deg) !important;
+  opacity: 0.95 !important;
+  box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.bb-combo-card:hover .bb-stack-front {
+  transform: translateY(-4px) scale(1.03) !important;
+}
+
+.bb-combo-card:hover .bb-stack-back-left {
+  transform: rotate(-12deg) translateY(-2px) translateX(-2px) !important;
+}
+
+.bb-combo-card:hover .bb-stack-back-right {
+  transform: rotate(12deg) translateY(-2px) translateX(2px) !important;
+}
+
+/* ==========================================================================
+   PRE-ORDER SPOTLIGHT CARDS ARCHITECTURE
+   ========================================================================== */
+.bb-preorder-card {
+  display: flex !important;
+  flex-direction: column !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03) !important;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  gap: 14px !important;
+}
+
+@media (min-width: 640px) {
+  .bb-preorder-card {
+    flex-direction: row !important;
+    align-items: stretch !important;
+    padding: 16px !important;
+  }
+}
+
+.bb-preorder-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #D4B258 !important;
+  box-shadow: 0 14px 30px rgba(201, 168, 76, 0.18) !important;
+}
+
+.bb-preorder-thumb-wrap {
+  width: 100% !important;
+  max-width: 135px !important;
+  aspect-ratio: 1 / 1.5 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+  position: relative !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+  flex-shrink: 0 !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+
+@media (min-width: 640px) {
+  .bb-preorder-thumb-wrap {
+    width: 130px !important;
+    margin: 0 !important;
+  }
+}
+
+.bb-preorder-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  transition: transform 0.4s ease !important;
+}
+
+.bb-preorder-card:hover .bb-preorder-img {
+  transform: scale(1.05) !important;
+}
+
+.bb-preorder-badge {
+  position: absolute !important;
+  top: 6px !important;
+  left: 6px !important;
+  background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
+  border: 1px solid rgba(201, 168, 76, 0.5) !important;
+  color: #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 5px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
+  z-index: 2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.bb-preorder-content {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+.bb-preorder-meta-badges {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.bb-preorder-date-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #7A5812 !important;
+  background: #FAF3E3 !important;
+  border: 1px solid #EADBBA !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+}
+
+.bb-preorder-stock-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #A82020 !important;
+  background: #FDF2F2 !important;
+  border: 1px solid #F8D7DA !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+}
+
+.bb-preorder-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  line-height: 1.45 !important;
+  padding-top: 4px !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 3px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  transition: color 0.2s ease !important;
+}
+
+.bb-preorder-card:hover .bb-preorder-title {
+  color: #9A7318 !important;
+}
+
+.bb-preorder-author {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11.5px !important;
+  color: #7A6E5F !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.bb-preorder-footer {
+  border-top: 1px solid #F0E6D8 !important;
+  padding-top: 10px !important;
+  margin-top: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.bb-preorder-price-block {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.bb-preorder-price-label {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #5C4E3F !important;
+  text-transform: uppercase !important;
+}
+
+.bb-preorder-price {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #8A6315 !important;
+  line-height: 1.15 !important;
+}
+
+.bb-preorder-compare-price {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 12.5px !important;
+  color: #7A6C5B !important;
+  text-decoration: line-through !important;
+  line-height: 1.15 !important;
+}
+
+.bb-preorder-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  background: #181512 !important;
+  color: #E8C96A !important;
+  border: 1px solid rgba(201, 168, 76, 0.45) !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.22s ease !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+  white-space: nowrap !important;
+}
+
+.bb-preorder-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 4px 12px rgba(201, 168, 76, 0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ==========================================================================
+   LUXURY FOOTER & TRUST BAR ARCHITECTURE
+   ========================================================================== */
+.bb-footer {
+  background: #0E0C0A !important;
+  color: #FFFFFF !important;
+  border-top: 1px solid rgba(201, 168, 76, 0.35) !important;
+  margin-top: 48px !important;
+  position: relative !important;
+}
+
+/* Trust Bar */
+.bb-footer-trust-bar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 26px 20px !important;
+  background: #14120E !important;
+}
+
+.bb-trust-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+.bb-trust-icon {
+  font-size: 26px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-trust-text {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.bb-trust-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  line-height: 1.2 !important;
+}
+
+.bb-trust-subtitle {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #DDD2C4 !important;
+  margin-top: 3px !important;
+}
+
+/* Main Footer */
+.bb-footer-main {
+  padding: 40px 20px 32px 20px !important;
+}
+
+.bb-footer-about {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  color: #E2D7CB !important;
+  font-weight: 400 !important;
+}
+
+.bb-social-link {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(201, 168, 76, 0.35) !important;
+  color: #E8C96A !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none !important;
+}
+
+.bb-social-link:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+  transform: translateY(-2px) !important;
+}
+
+.bb-footer-heading {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #F0D27A !important;
+  position: relative !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.25) !important;
+  margin-bottom: 12px !important;
+}
+
+.bb-footer-links {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+.bb-footer-links li a {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #EDE4D8 !important;
+  text-decoration: none !important;
+  transition: color 0.18s ease !important;
+}
+
+.bb-footer-links li a:hover {
+  color: #F5DE8C !important;
+  padding-left: 2px !important;
+}
+
+/* Payment Pills */
+.bb-pay-pill {
+  display: inline-block !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 3px 8px !important;
+  border-radius: 5px !important;
+  letter-spacing: 0.5px !important;
+}
+
+.bb-pay-bkash {
+  background: #E2136E !important;
+  color: #FFFFFF !important;
+}
+
+.bb-pay-nagad {
+  background: #B04300 !important;
+  color: #FFFFFF !important;
+}
+
+.bb-pay-rocket {
+  background: #8C3494 !important;
+  color: #FFFFFF !important;
+}
+
+.bb-pay-card {
+  background: #1A1F71 !important;
+  color: #FFFFFF !important;
+}
+
+.bb-pay-cod {
+  background: rgba(201, 168, 76, 0.18) !important;
+  border: 1px solid #C9A84C !important;
+  color: #E8C96A !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* Bottom Bar */
+.bb-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 16px 20px !important;
+  background: #090807 !important;
+}
+
+.bb-footer-copy {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  color: #C4B7A6 !important;
+}
+
+.bb-footer-copy strong {
+  color: #F0D27A !important;
+}
+
+/* ==========================================================================
+   POPULAR AUTHORS CARDS ARCHITECTURE
+   ========================================================================== */
+.bb-author-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 20px !important;
+  padding: 22px 16px 18px 16px !important;
+  text-align: center !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03) !important;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  text-decoration: none !important;
+}
+
+.bb-author-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #D4B258 !important;
+  box-shadow: 0 14px 30px rgba(201, 168, 76, 0.16) !important;
+}
+
+.bb-author-avatar-wrap {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50% !important;
+  border: 2px solid #E8C96A !important;
+  background: #FAF5EA !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.3s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-author-card:hover .bb-author-avatar-wrap {
+  transform: scale(1.06) !important;
+  border-color: #C9A84C !important;
+}
+
+.bb-author-avatar-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.bb-publisher-avatar-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  padding: 5px !important;
+  background: #FFFFFF !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+}
+
+.bb-author-initial {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: #C9A84C !important;
+}
+
+.bb-author-name {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  margin-top: 12px !important;
+  margin-bottom: 4px !important;
+  line-height: 1.35 !important;
+  height: 42px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  transition: color 0.2s ease !important;
+}
+
+.bb-author-card:hover .bb-author-name {
+  color: #9A7318 !important;
+}
+
+.bb-author-badge {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #7A5812 !important;
+  background: #FAF3E3 !important;
+  border: 1px solid #EADBBA !important;
+  padding: 2px 10px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: 22px !important;
+  box-sizing: border-box !important;
+  margin-bottom: 16px !important;
+}
+
+.bb-author-bio {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #4B4337 !important;
+  line-height: 1.5 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  height: 38px !important;
+  box-sizing: border-box !important;
+  margin-bottom: 14px !important;
+  text-align: center !important;
+}
+
+.bb-author-cta {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #7A560E !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E6D7B8 !important;
+  padding: 5px 14px !important;
+  border-radius: 9999px !important;
+  margin-top: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.bb-author-card:hover .bb-author-cta {
+  background: #C9A84C !important;
+  border-color: #C9A84C !important;
+  color: #12100E !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(201, 168, 76, 0.25) !important;
+}
+
+/* ==========================================================================
+   CATALOG TOOLBAR & CONTROLS ARCHITECTURE (DESKTOP ONLY)
+   ========================================================================== */
+.bb-catalog-toolbar {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .bb-catalog-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E6D7B8 !important;
+    border-radius: 18px !important;
+    padding: 16px 22px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03) !important;
+  }
+}
+
+.bb-catalog-counter {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15px !important;
+  color: #382F24 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.bb-catalog-counter strong {
+  color: #181512 !important;
+  font-weight: 800 !important;
+}
+
+.bb-catalog-counter .highlight {
+  color: #8A6315 !important;
+  font-weight: 800 !important;
+  font-size: 15.5px !important;
+}
+
+.bb-catalog-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+
+.bb-catalog-control-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.bb-catalog-control-label {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  white-space: nowrap !important;
+}
+
+.bb-catalog-select {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  background: #FAF8F5 !important;
+  border: 1.5px solid #DFCEB4 !important;
+  border-radius: 9999px !important;
+  padding: 6px 16px !important;
+  height: 38px !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.bb-catalog-select:focus,
+.bb-catalog-select:hover {
+  border-color: #C9A84C !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.2) !important;
+}
+
+/* ==========================================================================
+   PREMIUM STOREFRONT FILTER SIDEBAR (.bb-filter-aside)
+   ========================================================================== */
+.bb-filter-aside {
+  background: #FFFFFF !important;
+  border: 1px solid #E6D7B8 !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03) !important;
+}
+
+.bb-filter-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  border-bottom: 1px solid #F0E6D8 !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 16px !important;
+}
+
+.bb-filter-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.bb-filter-reset {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #8A6315 !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E6D7B8 !important;
+  padding: 3px 10px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-filter-reset:hover {
+  background: #181512 !important;
+  color: #E8C96A !important;
+  border-color: #181512 !important;
+}
+
+.bb-filter-group {
+  margin-bottom: 16px !important;
+}
+
+.bb-filter-group-bordered {
+  border-top: 1px solid #F0E6D8 !important;
+  padding-top: 16px !important;
+  margin-bottom: 16px !important;
+}
+
+.bb-filter-label {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  display: block !important;
+  margin-bottom: 6px !important;
+}
+
+.bb-filter-input-wrap {
+  position: relative !important;
+  width: 100% !important;
+}
+
+.bb-filter-input-text {
+  width: 100% !important;
+  height: 40px !important;
+  background: #FAF8F5 !important;
+  border: 1px solid #DFCEB4 !important;
+  border-radius: 10px !important;
+  padding: 0 36px 0 12px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #181512 !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+  box-sizing: border-box !important;
+}
+
+.bb-filter-input-text:focus {
+  background: #FFFFFF !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15) !important;
+}
+
+.bb-filter-input-icon {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: #8C7E6E !important;
+  pointer-events: none !important;
+}
+
+.bb-filter-select {
+  width: 100% !important;
+  height: 40px !important;
+  background: #FAF8F5 !important;
+  border: 1px solid #DFCEB4 !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #181512 !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+.bb-filter-select:focus {
+  background: #FFFFFF !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15) !important;
+}
+
+/* Custom Compact Searchable Dropdown for Filters */
+.bb-custom-select-wrap {
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bb-custom-select-trigger {
+  width: 100% !important;
+  height: 40px !important;
+  background: #FAF8F5 !important;
+  border: 1px solid #DFCEB4 !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #181512 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-sizing: border-box !important;
+  user-select: none !important;
+}
+
+.bb-custom-select-trigger:hover,
+.bb-custom-select-wrap.is-open .bb-custom-select-trigger {
+  background: #FFFFFF !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15) !important;
+}
+
+.bb-custom-select-trigger-text {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  flex: 1 !important;
+  text-align: left !important;
+}
+
+.bb-custom-select-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: 8px !important;
+  color: #8A6315 !important;
+  transition: transform 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-custom-select-wrap.is-open .bb-custom-select-chevron {
+  transform: rotate(180deg) !important;
+}
+
+.bb-custom-select-menu {
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #C9A84C !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(24, 21, 18, 0.16) !important;
+  overflow: hidden !important;
+  display: none;
+}
+
+.bb-custom-select-wrap.is-open .bb-custom-select-menu {
+  display: block !important;
+}
+
+.bb-custom-select-search-box {
+  padding: 8px 10px !important;
+  background: #FAF8F5 !important;
+  border-bottom: 1px solid #EFE8DC !important;
+  position: relative !important;
+}
+
+.bb-custom-select-search-icon {
+  position: absolute !important;
+  left: 18px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 13px !important;
+  height: 13px !important;
+  color: #8C7E6D !important;
+  pointer-events: none !important;
+}
+
+.bb-custom-select-search-input {
+  width: 100% !important;
+  height: 32px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #D6CBB8 !important;
+  border-radius: 6px !important;
+  padding: 0 10px 0 28px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  color: #181512 !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+.bb-custom-select-search-input:focus {
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.2) !important;
+}
+
+.bb-custom-select-options {
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #C9A84C #FAF5EA !important;
+  padding: 4px 0 !important;
+}
+
+.bb-custom-select-options::-webkit-scrollbar {
+  width: 5px !important;
+}
+
+.bb-custom-select-options::-webkit-scrollbar-track {
+  background: #FAF5EA !important;
+}
+
+.bb-custom-select-options::-webkit-scrollbar-thumb {
+  background: #C9A84C !important;
+  border-radius: 9999px !important;
+}
+
+.bb-custom-select-option {
+  padding: 8px 14px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  color: #2D251D !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+  user-select: none !important;
+}
+
+.bb-custom-select-option:hover {
+  background: #FAF5EA !important;
+  color: #8A6315 !important;
+  font-weight: 600 !important;
+}
+
+.bb-custom-select-option.is-selected {
+  background: #F5EEDB !important;
+  color: #8A6315 !important;
+  font-weight: 700 !important;
+}
+
+.bb-custom-select-option.is-nested {
+  padding-left: 24px !important;
+  color: #5C5243 !important;
+  font-size: 12.5px !important;
+}
+
+.bb-custom-select-empty {
+  padding: 18px 12px !important;
+  text-align: center !important;
+  color: #8C7E6D !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+}
+
+.bb-filter-price-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 8px !important;
+}
+
+.bb-filter-price-badge {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #8A6315 !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E6D7B8 !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+}
+
+.bb-filter-price-boxes {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  margin-top: 10px !important;
+}
+
+.bb-filter-price-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.bb-filter-price-sublabel {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #6B5E50 !important;
+}
+
+.bb-filter-price-field-wrap {
+  position: relative !important;
+  width: 100% !important;
+}
+
+.bb-filter-currency-sign {
+  position: absolute !important;
+  left: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #8C7E6E !important;
+  pointer-events: none !important;
+}
+
+.bb-filter-price-input {
+  width: 100% !important;
+  height: 36px !important;
+  background: #FAF8F5 !important;
+  border: 1px solid #DFCEB4 !important;
+  border-radius: 8px !important;
+  padding-left: 20px !important;
+  padding-right: 6px !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  text-align: center !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+  box-sizing: border-box !important;
+}
+
+.bb-filter-price-input:focus {
+  background: #FFFFFF !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.15) !important;
+}
+
+.bb-filter-checkbox-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  border-top: 1px solid #F0E6D8 !important;
+  padding-top: 14px !important;
+  margin-bottom: 18px !important;
+  cursor: pointer !important;
+}
+
+.bb-filter-checkbox-text {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+}
+
+.bb-filter-checkbox-input {
+  width: 18px !important;
+  height: 18px !important;
+  cursor: pointer !important;
+  accent-color: #C9A84C !important;
+}
+
+.bb-filter-submit-btn {
+  width: 100% !important;
+  height: 42px !important;
+  background: #181512 !important;
+  color: #E8C96A !important;
+  border: 1.5px solid #C9A84C !important;
+  border-radius: 9999px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(24, 21, 18, 0.25) !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-filter-submit-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(201, 168, 76, 0.4) !important;
+}
+
+/* ==========================================================================
+   DUAL THUMB PRICE RANGE SLIDER ARCHITECTURE
+   ========================================================================== */
+.bb-range-slider-wrap {
+  position: relative !important;
+  width: 100% !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  margin: 6px 0 !important;
+}
+
+.bb-range-track {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 6px !important;
+  background: #EBE1CF !important;
+  border-radius: 9999px !important;
+  z-index: 1 !important;
+}
+
+.bb-range-highlight {
+  position: absolute !important;
+  height: 6px !important;
+  background: #C9A84C !important;
+  border-radius: 9999px !important;
+  z-index: 2 !important;
+}
+
+.bb-range-input {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 100% !important;
+  height: 6px !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  margin: 0 !important;
+  z-index: 3 !important;
+}
+
+/* Webkit Handles */
+.bb-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 3px solid #C9A84C !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: transform 0.15s ease, border-color 0.15s ease !important;
+}
+
+.bb-range-input::-webkit-slider-thumb:hover,
+.bb-range-input::-webkit-slider-thumb:active {
+  transform: scale(1.2) !important;
+  border-color: #8A6315 !important;
+  box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.25) !important;
+}
+
+/* Firefox Handles */
+.bb-range-input::-moz-range-thumb {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 3px solid #C9A84C !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE CATALOG FILTER TOOLBAR & MOBILE DRAWER ARCHITECTURE
+   ========================================================================== */
+.bb-filter-aside-sticky {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 90px !important;
+  z-index: 20 !important;
+}
+
+.bb-catalog-mobile-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 14px !important;
+  padding: 10px 14px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 1024px) {
+  .bb-catalog-mobile-toolbar {
+    display: none !important;
+  }
+}
+
+.bb-catalog-mobile-filter-btn {
+  height: 40px !important;
+  padding: 0 16px !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E5D5B8 !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.bb-catalog-mobile-filter-btn:hover {
+  background: #181512 !important;
+  color: #FCE694 !important;
+  border-color: #C9A84C !important;
+}
+
+.bb-catalog-mobile-filter-btn:active {
+  transform: scale(0.98) !important;
+}
+
+.bb-filter-count-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  border-radius: 9999px !important;
+  background: #8C6314 !important;
+  color: #FFFFFF !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 0 5px !important;
+  line-height: 1 !important;
+}
+
+.bb-catalog-mobile-sort-wrap {
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-catalog-mobile-sort-select {
+  height: 40px !important;
+  background: #FAF8F5 !important;
+  border: 1px solid #DFCEB4 !important;
+  border-radius: 8px !important;
+  padding: 0 12px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #181512 !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.bb-catalog-mobile-sort-select:focus {
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15) !important;
+}
+
+/* Mobile Filter Drawer Overlay & Panel */
+.bb-filter-drawer-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999990 !important;
+  background: rgba(24, 21, 18, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s ease !important;
+}
+
+.bb-filter-drawer-backdrop.is-open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.bb-filter-drawer-panel {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  max-height: 85vh !important;
+  z-index: 999995 !important;
+  background: #FFFFFF !important;
+  border-top-left-radius: 20px !important;
+  border-top-right-radius: 20px !important;
+  border-top: 2px solid #E5D5B8 !important;
+  box-shadow: 0 -8px 32px rgba(24, 21, 18, 0.25) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transform: translateY(105%) !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  overflow: hidden !important;
+}
+
+.bb-filter-drawer-panel.is-open {
+  transform: translateY(0) !important;
+}
+
+.bb-filter-drawer-header {
+  height: 56px !important;
+  min-height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 16px !important;
+  background: #FAF7F0 !important;
+  border-bottom: 1px solid #EBE1CF !important;
+}
+
+.bb-filter-drawer-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.bb-filter-drawer-close-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  border: 1px solid #DFCEB4 !important;
+  background: #FAF8F5 !important;
+  color: #181512 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.bb-filter-drawer-close-btn:hover {
+  background: #181512 !important;
+  color: #FCE694 !important;
+  border-color: #181512 !important;
+}
+
+.bb-filter-drawer-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 16px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.bb-filter-drawer-footer {
+  padding: 12px 16px !important;
+  background: #FAF7F0 !important;
+  border-top: 1px solid #EBE1CF !important;
+  display: flex !important;
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+.bb-subcat-pill {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  background: #FAF5EA !important;
+  color: #4A3E2D !important;
+  border: 1px solid #E5D5B8 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  transition: all 0.15s ease !important;
+}
+
+.bb-subcat-pill:hover,
+.bb-subcat-pill.is-active {
+  background: #181512 !important;
+  color: #FCE694 !important;
+  border-color: #C9A84C !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.bb-icon-box-36 {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ==========================================================================
+   LUXURY SINGLE PRODUCT / BOOK DETAILS ARCHITECTURE
+   ========================================================================== */
+.bb-product-container {
+  width: 100% !important;
+  max-width: 1250px !important;
+  margin: 0 auto !important;
+  padding: 24px 16px 60px 16px !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-container {
+    padding: 12px 10px 80px 10px !important;
+  }
+}
+
+.bb-product-breadcrumb {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  color: #7D7365 !important;
+  margin-bottom: 20px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-breadcrumb {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    font-size: 12px !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 12px !important;
+  }
+  .bb-product-breadcrumb::-webkit-scrollbar {
+    display: none !important;
+  }
+}
+
+.bb-product-breadcrumb a {
+  color: #7D7365 !important;
+  text-decoration: none !important;
+  transition: color 0.2s !important;
+}
+
+.bb-product-breadcrumb a:hover {
+  color: #9A7318 !important;
+}
+
+.bb-product-card {
+  background: #FFFFFF !important;
+  border-radius: 24px !important;
+  border: 1px solid #EAE3D5 !important;
+  box-shadow: 0 10px 40px rgba(18, 16, 14, 0.04) !important;
+  padding: 36px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-card {
+    padding: 16px 12px !important;
+    border-radius: 16px !important;
+  }
+}
+
+.bb-product-grid {
+  display: grid !important;
+  grid-template-columns: 380px 1fr !important;
+  gap: 48px !important;
+  align-items: start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 991px) {
+  .bb-product-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+}
+
+.bb-product-visuals {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bb-product-cover-wrap {
+  position: relative !important;
+  background: #FAF8F5 !important;
+  border-radius: 16px !important;
+  border: 1px solid #EAE2D5 !important;
+  padding: 24px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-cover-wrap {
+    padding: 14px 10px !important;
+    border-radius: 14px !important;
+  }
+}
+
+.bb-product-main-img {
+  display: block !important;
+  margin: 0 auto !important;
+  width: auto !important;
+  max-width: 320px !important;
+  height: auto !important;
+  max-height: 460px !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  box-shadow: -4px 0 14px rgba(0, 0, 0, 0.04), 10px 14px 28px rgba(18, 16, 14, 0.16), 0 2px 6px rgba(18, 16, 14, 0.08) !important;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-main-img {
+    display: block !important;
+    margin: 0 auto !important;
+    max-width: 185px !important;
+    max-height: 260px !important;
+  }
+}
+
+.bb-product-main-img:hover {
+  transform: scale(1.02) !important;
+}
+
+.bb-product-discount-badge {
+  position: absolute !important;
+  top: 14px !important;
+  left: 14px !important;
+  background: linear-gradient(135deg, #181512, #2B241C) !important;
+  color: #FCE694 !important;
+  border: 1px solid #C9A84C !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 3px 12px !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  z-index: 2 !important;
+}
+
+.bb-read-sample-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 12px 20px !important;
+  border-radius: 12px !important;
+  background: #FAF5EA !important;
+  border: 1.5px solid #C9A84C !important;
+  color: #181512 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 8px rgba(201, 168, 76, 0.12) !important;
+}
+
+.bb-read-sample-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  box-shadow: 0 6px 18px rgba(201, 168, 76, 0.3) !important;
+}
+
+.bb-product-thumbnails {
+  display: flex !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  overflow-x: auto !important;
+}
+
+.bb-product-thumb-btn {
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 8px !important;
+  border: 2px solid #EBE5D8 !important;
+  background: #FFF !important;
+  padding: 2px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-product-thumb-btn.active, .bb-product-thumb-btn:hover {
+  border-color: #C9A84C !important;
+  box-shadow: 0 0 8px rgba(201, 168, 76, 0.35) !important;
+}
+
+.bb-product-info {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.bb-product-tag-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+
+.bb-prod-category-pill {
+  background: #FAF5EA !important;
+  border: 1px solid #E5D5B8 !important;
+  color: #9A7318 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  padding: 3px 12px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-prod-category-pill:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+}
+
+.bb-prod-stock-pill {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #065F46 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 3px 10px !important;
+  border-radius: 9999px !important;
+}
+
+.bb-prod-stock-pill.out-of-stock {
+  background: #FEF2F2 !important;
+  border-color: #FECACA !important;
+  color: #991B1B !important;
+}
+
+.bb-prod-stock-pill.pre-order {
+  background: #FFFBEB !important;
+  border-color: #FDE68A !important;
+  color: #92400E !important;
+}
+
+.bb-product-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  line-height: 1.35 !important;
+  margin: 0 0 8px 0 !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-title {
+    font-size: 22px !important;
+  }
+}
+
+.bb-product-author-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14.5px !important;
+  color: #5C5243 !important;
+  margin-bottom: 16px !important;
+}
+
+.bb-product-author-link {
+  color: #9A7318 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: color 0.2s !important;
+}
+
+.bb-product-author-link:hover {
+  text-decoration: underline !important;
+  color: #C9A84C !important;
+}
+
+.bb-meta-divider {
+  display: inline-block !important;
+  width: 1px !important;
+  height: 13px !important;
+  background-color: #D6CBB8 !important;
+  margin: 0 4px !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-product-price-box {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  background: #FAF8F4 !important;
+  border: 1px solid #EBE2D3 !important;
+  border-radius: 12px !important;
+  padding: 12px 18px !important;
+  margin-bottom: 18px !important;
+}
+
+.bb-product-current-price {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  color: #181512 !important;
+}
+
+.bb-product-compare-price {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 17px !important;
+  color: #948A7A !important;
+  text-decoration: line-through !important;
+}
+
+.bb-savings-pill {
+  background: linear-gradient(135deg, #059669, #10B981) !important;
+  color: #FFFFFF !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 3px 10px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2) !important;
+}
+
+.bb-quick-specs-strip {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-bottom: 18px !important;
+}
+
+.bb-quick-spec-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E8DECD !important;
+  border-radius: 8px !important;
+  padding: 5px 10px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  color: #5A4E3D !important;
+}
+
+.bb-quick-spec-item strong {
+  color: #181512 !important;
+  font-weight: 700 !important;
+}
+
+/* Elegant Clean Pre-order Banner */
+.bb-preorder-banner {
+  background: linear-gradient(135deg, #FFFDF9 0%, #FAF4E8 100%) !important;
+  border: 1.5px solid #D4B258 !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 4px 15px rgba(212, 178, 88, 0.12) !important;
+}
+
+.bb-preorder-banner-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  margin-bottom: 10px !important;
+}
+
+.bb-preorder-banner-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  color: #181512 !important;
+}
+
+.bb-preorder-date-pill {
+  background: #FAF0D7 !important;
+  border: 1px solid #E5D09E !important;
+  color: #8C6314 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 10px !important;
+  border-radius: 9999px !important;
+}
+
+.bb-preorder-msg {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  color: #524433 !important;
+  margin: 0 !important;
+}
+
+/* Quantity & Buttons */
+.bb-qty-box {
+  display: flex !important;
+  align-items: center !important;
+  border: 1.5px solid #C9A84C !important;
+  border-radius: 12px !important;
+  background: #FAF5EA !important;
+  overflow: hidden !important;
+}
+
+.bb-qty-btn {
+  background: transparent !important;
+  border: none !important;
+  width: 40px !important;
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  cursor: pointer !important;
+  transition: background 0.2s !important;
+}
+
+.bb-qty-btn:hover {
+  background: rgba(201, 168, 76, 0.2) !important;
+}
+
+.bb-qty-input {
+  width: 50px !important;
+  height: 44px !important;
+  border: none !important;
+  border-left: 1px solid rgba(201, 168, 76, 0.4) !important;
+  border-right: 1px solid rgba(201, 168, 76, 0.4) !important;
+  background: #FFFFFF !important;
+  text-align: center !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #181512 !important;
+}
+
+.bb-btn-add-cart {
+  width: 100% !important;
+  height: 50px !important;
+  border-radius: 14px !important;
+  background: #181512 !important;
+  color: #FCE694 !important;
+  border: 1.5px solid #C9A84C !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 14px rgba(24, 21, 18, 0.2) !important;
+}
+
+.bb-btn-add-cart:hover {
+  background: #25201A !important;
+  border-color: #E8C96A !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(201, 168, 76, 0.25) !important;
+}
+
+.bb-btn-buy-now {
+  width: 100% !important;
+  height: 50px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #C29424 0%, #E8C96A 50%, #C29424 100%) !important;
+  color: #0A0908 !important;
+  border: 1px solid #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15.5px !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 16px rgba(201, 168, 76, 0.35) !important;
+}
+
+.bb-btn-buy-now:hover {
+  filter: brightness(1.06) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 22px rgba(201, 168, 76, 0.5) !important;
+}
+
+.bb-product-trust-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin-top: 24px !important;
+  padding-top: 18px !important;
+  border-top: 1px solid #EBE5D8 !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-trust-row {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    margin-top: 16px !important;
+    padding-top: 14px !important;
+  }
+}
+
+.bb-product-trust-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: #FAF8F4 !important;
+  border: 1px solid #EDE4D4 !important;
+  border-radius: 10px !important;
+  padding: 10px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #4A4033 !important;
+  text-align: center !important;
+}
+
+@media (max-width: 768px) {
+  .bb-product-trust-item {
+    flex-direction: column !important;
+    padding: 8px 4px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+  .bb-product-trust-item svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+.bb-share-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #EBE5D8 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  color: #6D6354 !important;
+}
+
+.bb-share-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.bb-share-fb {
+  background: #1877F2 !important;
+  color: #FFF !important;
+}
+
+.bb-share-wa {
+  background: #25D366 !important;
+  color: #FFF !important;
+}
+
+.bb-share-copy {
+  background: #FAF5EA !important;
+  border: 1px solid #C9A84C !important;
+  color: #181512 !important;
+}
+
+/* Tabs Section */
+.bb-product-tabs-wrapper {
+  margin-top: 40px !important;
+  background: #FFFFFF !important;
+  border-radius: 20px !important;
+  border: 1px solid #EAE3D5 !important;
+  box-shadow: 0 6px 25px rgba(18, 16, 14, 0.03) !important;
+  overflow: hidden !important;
+}
+
+.bb-tabs-nav {
+  display: flex !important;
+  background: #FAF8F4 !important;
+  border-bottom: 1px solid #E5DCCD !important;
+  padding: 0 16px !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  white-space: nowrap !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bb-tabs-nav::-webkit-scrollbar {
+  display: none !important;
+}
+
+.bb-tab-btn {
+  padding: 16px 22px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #7A6F5E !important;
+  border: none !important;
+  background: transparent !important;
+  border-bottom: 3px solid transparent !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-tab-label-short {
+  display: none !important;
+}
+
+.bb-tab-label-full {
+  display: inline !important;
+}
+
+@media (max-width: 640px) {
+  .bb-tabs-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    background: #FAF8F4 !important;
+    border-bottom: 1px solid #E5DCCD !important;
+    overflow-x: visible !important;
+    white-space: normal !important;
+  }
+
+  .bb-tab-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 6px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    background: #F5EFE6 !important;
+    border: 1px solid #E5DCB8 !important;
+    border-bottom: 1px solid #E5DCB8 !important;
+    color: #4A4033 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+    transition: all 0.15s ease !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-tab-btn.active, .bb-tab-btn:hover {
+    background: #FFFFFF !important;
+    border-color: #C9A84C !important;
+    border-bottom-color: #C9A84C !important;
+    color: #9A7318 !important;
+    box-shadow: 0 3px 10px rgba(201, 168, 76, 0.22) !important;
+  }
+
+  .bb-tab-btn:last-child:nth-child(odd) {
+    grid-column: span 2 !important;
+  }
+
+  .bb-tab-label-short {
+    display: inline !important;
+  }
+
+  .bb-tab-label-full {
+    display: none !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .bb-tabs-nav {
+    padding: 0 16px !important;
+    gap: 8px !important;
+    overflow-x: visible !important;
+  }
+  .bb-tab-btn {
+    padding: 14px 16px !important;
+    font-size: 14px !important;
+  }
+  .bb-tab-label-short {
+    display: none !important;
+  }
+  .bb-tab-label-full {
+    display: inline !important;
+  }
+}
+
+.bb-tab-btn.active, .bb-tab-btn:hover {
+  color: #9A7318 !important;
+  border-bottom-color: #C9A84C !important;
+  background: #FFFFFF !important;
+}
+
+.bb-tab-content {
+  padding: 32px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.85 !important;
+  color: #383025 !important;
+}
+
+@media (max-width: 768px) {
+  .bb-tab-content {
+    padding: 20px !important;
+  }
+}
+
+.bb-specs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+.bb-spec-box {
+  background: #FAF8F4 !important;
+  border: 1px solid #EAE1D2 !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+}
+
+.bb-spec-box dt {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #9A7318 !important;
+  text-transform: uppercase !important;
+}
+
+/* Rokomari Style Clean Specification Table */
+.bb-spec-table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid #E5DCB8 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #FFFFFF !important;
+}
+
+.bb-spec-table tr:not(:last-child) td,
+.bb-spec-table tr:not(:last-child) th {
+  border-bottom: 1px solid #EDE6D8 !important;
+}
+
+.bb-spec-table th {
+  width: 210px !important;
+  min-width: 150px !important;
+  background: #F6F3EC !important;
+  border-right: 1px solid #E5DCB8 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #382F25 !important;
+  padding: 13px 20px !important;
+  text-align: left !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+
+.bb-spec-table td {
+  background: #FFFFFF !important;
+  padding: 13px 22px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #181512 !important;
+  font-weight: 500 !important;
+  vertical-align: middle !important;
+}
+
+.bb-spec-table tr:hover td {
+  background: #FAF8F4 !important;
+}
+
+@media (max-width: 768px) {
+  .bb-spec-table th {
+    width: 110px !important;
+    min-width: 100px !important;
+    padding: 11px 12px !important;
+    font-size: 12.5px !important;
+  }
+  .bb-spec-table td {
+    padding: 11px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+.bb-spec-link {
+  color: #0284C7 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.bb-spec-link:hover {
+  color: #0369A1 !important;
+  text-decoration: underline !important;
+}
+
+.bb-spec-cat-pill {
+  display: inline-block !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E6D7B8 !important;
+  color: #8A6315 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 2px 10px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  margin: 2px 4px 2px 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-spec-cat-pill:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  border-color: #C9A84C !important;
+}
+
+/* Author & Translator Bio Cards inside Tab */
+.bb-author-bio-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+  background: #FAF7F2 !important;
+  border: 1px solid #EBE1CF !important;
+  border-radius: 16px !important;
+  padding: 24px !important;
+  margin-bottom: 20px !important;
+}
+
+@media (min-width: 640px) {
+  .bb-author-bio-card {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+  }
+}
+
+.bb-author-bio-avatar {
+  width: 90px !important;
+  height: 90px !important;
+  border-radius: 50% !important;
+  border: 2.5px solid #C9A84C !important;
+  background: #FAF5EA !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 12px rgba(201, 168, 76, 0.2) !important;
+}
+
+.bb-author-bio-avatar img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.bb-author-bio-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 14px !important;
+  background: #181512 !important;
+  color: #E8C96A !important;
+  border: 1px solid #C9A84C !important;
+  padding: 7px 18px !important;
+  border-radius: 9999px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.bb-author-bio-btn:hover {
+  background: #C9A84C !important;
+  color: #12100E !important;
+  transform: translateX(3px) !important;
+}
+
+/* Pre-order Specific Card Enhancements */
+.bb-preorder-hero-banner {
+  background: #181512 !important;
+  background: linear-gradient(135deg, #181512 0%, #2A241C 50%, #181512 100%) !important;
+  border: 1.5px solid #C9A84C !important;
+  border-radius: 18px !important;
+  padding: 28px 24px !important;
+  margin-bottom: 28px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.bb-preorder-hero-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(201, 168, 76, 0.2) !important;
+  border: 1px solid #C9A84C !important;
+  color: #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  padding: 3px 12px !important;
+  border-radius: 9999px !important;
+  margin-bottom: 10px !important;
+}
+
+.bb-preorder-hero-title {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: #FAF5EA !important;
+  margin: 0 0 8px 0 !important;
+  line-height: 1.3 !important;
+}
+
+@media (min-width: 768px) {
+  .bb-preorder-hero-title {
+    font-size: 32px !important;
+  }
+}
+
+.bb-preorder-hero-desc {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 14px !important;
+  color: #E2D5BE !important;
+  margin: 0 !important;
+  line-height: 1.6 !important;
+  max-width: 650px !important;
+}
+
+.bb-badge-preorder {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  background: linear-gradient(135deg, #181512 0%, #2A241E 100%) !important;
+  border: 1px solid #C9A84C !important;
+  color: #FCE694 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2) !important;
+  z-index: 4 !important;
+}
+
+.bb-preorder-release-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #8C6314 !important;
+  background: #FAF3E3 !important;
+  border: 1px solid #EADBBA !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+  margin-top: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+.bb-preorder-btn-card {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  background: linear-gradient(135deg, #C29424 0%, #E8C96A 50%, #C29424 100%) !important;
+  color: #0A0908 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 8px rgba(201, 168, 76, 0.25) !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-preorder-btn-card:hover {
+  filter: brightness(1.08) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(201, 168, 76, 0.4) !important;
+}
+
+/* ==========================================================================
+   Mobile Sticky Bottom Floating Action Bar (< 768px)
+   ========================================================================== */
+.bb-mobile-sticky-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bb-mobile-sticky-bar {
+    display: flex !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border-top: 1.5px solid #EAE2D5 !important;
+    padding: 10px 14px !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1) !important;
+    z-index: 9999 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .bb-mobile-sticky-info {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .bb-mobile-sticky-title {
+    font-family: 'Hind Siliguri', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #181512 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 140px !important;
+  }
+
+  .bb-mobile-sticky-price {
+    font-family: 'Hind Siliguri', sans-serif !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #9A7318 !important;
+    line-height: 1.2 !important;
+  }
+
+  .bb-mobile-sticky-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .bb-mobile-sticky-btn-cart {
+    height: 40px !important;
+    padding: 0 12px !important;
+    background: #181512 !important;
+    color: #FCE694 !important;
+    border: 1px solid #C9A84C !important;
+    border-radius: 10px !important;
+    font-family: 'Hind Siliguri', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .bb-mobile-sticky-btn-buy {
+    height: 40px !important;
+    padding: 0 14px !important;
+    background: linear-gradient(135deg, #C29424 0%, #E8C96A 50%, #C29424 100%) !important;
+    color: #0A0908 !important;
+    border: 1px solid #FCE694 !important;
+    border-radius: 10px !important;
+    font-family: 'Hind Siliguri', sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px rgba(201, 168, 76, 0.4) !important;
+    transition: all 0.2s ease !important;
+  }
+}
+
+/* ==========================================================================
+   Order Actions Grid & Reviews Rating Grid Responsiveness
+   ========================================================================== */
+.bb-order-actions-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 480px) {
+  .bb-order-actions-grid {
+    gap: 8px !important;
+  }
+}
+
+.bb-rating-breakdown-grid {
+  display: grid !important;
+  grid-template-columns: 220px 1fr !important;
+  gap: 32px !important;
+  align-items: center !important;
+  margin-bottom: 28px !important;
+  padding-bottom: 24px !important;
+  border-bottom: 1px solid #F0EAE1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bb-rating-score-box {
+  text-align: center !important;
+  border-right: 1px solid #F0EAE1 !important;
+  padding-right: 24px !important;
+}
+
+.bb-rating-score-number {
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 52px !important;
+  font-weight: 700 !important;
+  color: #181512 !important;
+  line-height: 1 !important;
+}
+
+.bb-rating-bars-box {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+  .bb-rating-breakdown-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    margin-bottom: 20px !important;
+    padding-bottom: 18px !important;
+  }
+  .bb-rating-score-box {
+    border-right: none !important;
+    border-bottom: 1px solid #F0EAE1 !important;
+    padding-right: 0 !important;
+    padding-bottom: 16px !important;
+  }
+}
+
+/* ==========================================================================
+   Hero Slider Proportional Responsiveness (< 640px)
+   ========================================================================== */
+#hero-slider {
+  min-height: auto;
+  height: auto;
+}
+
+#slider-bg {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 640px) {
+  #hero-slider {
+    min-height: unset !important;
+    height: auto !important;
+    border-radius: 14px !important;
+  }
+  #slider-bg {
+    min-height: unset !important;
+    height: auto !important;
+    display: block !important;
+    object-fit: contain !important;
+  }
+  #slider-prev, #slider-next {
+    width: 28px !important;
+    height: 28px !important;
+    opacity: 0.85 !important;
+  }
+  #slider-prev svg, #slider-next svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  #slider-dots {
+    display: none !important;
+  }
+  #slider-content-wrap {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  #slider-title {
+    font-size: 0.9rem !important;
+    line-height: 1.2 !important;
+  }
+  #slider-subtitle {
+    display: none !important;
+  }
+  #slider-badge {
+    font-size: 8.5px !important;
+    padding: 2px 6px !important;
+  }
+  #slider-link {
+    padding: 4px 10px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* ==========================================================================
+   WAFILIFE-STYLE WISHLIST & SHARE INTERACTIONS
+   ========================================================================== */
+
+/* Floating Wishlist Button on Product Cards */
+.bb-card-wishlist-btn {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  color: #78716C !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 15 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+}
+
+.bb-card-wishlist-btn:hover {
+  background: #FFFFFF !important;
+  color: #DC2626 !important;
+  transform: scale(1.12) !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
+}
+
+.bb-card-wishlist-btn:active {
+  transform: scale(0.9) !important;
+}
+
+.bb-card-wishlist-btn.in-wishlist {
+  color: #DC2626 !important;
+  background: #FEF2F2 !important;
+  border-color: #FECACA !important;
+}
+
+.bb-card-wishlist-btn.in-wishlist svg {
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
+}
+
+/* WafiLife-Style Secondary Actions: Wishlist & Share on Product Details */
+.bb-secondary-actions-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 480px) {
+  .bb-secondary-actions-row {
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+}
+
+.bb-secondary-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #E7E2D6 !important;
+  border-radius: 10px !important;
+  color: #44403C !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 480px) {
+  .bb-secondary-btn {
+    padding: 9px 8px !important;
+    font-size: 12.5px !important;
+    gap: 6px !important;
+  }
+}
+
+.bb-secondary-btn:hover {
+  background: #FAF7F0 !important;
+  border-color: #C9A84C !important;
+  color: #1C1917 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08) !important;
+}
+
+.bb-secondary-btn:active {
+  transform: scale(0.97) !important;
+}
+
+.bb-secondary-btn.in-wishlist {
+  background: #FEF2F2 !important;
+  border-color: #FCA5A5 !important;
+  color: #DC2626 !important;
+}
+
+.bb-secondary-btn.in-wishlist:hover {
+  background: #FEE2E2 !important;
+  border-color: #F87171 !important;
+  color: #B91C1C !important;
+}
+
+.bb-secondary-btn.in-wishlist svg {
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
+}
+
+/* ==========================================================
+   Granthobazar Universal Expandable Text / Read More System
+   ========================================================== */
+.bb-readmore-wrapper {
+  position: relative !important;
+  width: 100% !important;
+}
+
+.bb-readmore-content {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.bb-readmore-content.is-clamped {
+  max-height: 160px;
+}
+
+.bb-readmore-content.is-expanded {
+  max-height: none !important;
+}
+
+/* Gradient Fade overlay at bottom of clamped text */
+.bb-readmore-fade {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 52px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.95) 85%, #FFFFFF 100%) !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+/* Author bio cards have cream background (#FAF7F0 or #FDFCF9) */
+.bb-author-bio-card .bb-readmore-fade {
+  background: linear-gradient(180deg, rgba(253, 252, 249, 0) 0%, rgba(253, 252, 249, 0.95) 85%, #FDFCF9 100%) !important;
+}
+
+.bb-readmore-content.is-expanded .bb-readmore-fade,
+.bb-readmore-wrapper.no-overflow .bb-readmore-fade {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+.bb-readmore-wrapper.no-overflow .bb-readmore-btn {
+  display: none !important;
+}
+
+/* Read More / Show Less Toggle Button */
+.bb-readmore-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-top: 8px !important;
+  background: #FAF5EA !important;
+  border: 1px solid #E6D7B8 !important;
+  color: #8A6315 !important;
+  font-family: 'Hind Siliguri', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  padding: 4px 14px !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  user-select: none !important;
+  box-shadow: 0 1px 3px rgba(138, 99, 21, 0.08) !important;
+  line-height: 1.4 !important;
+}
+
+.bb-readmore-btn:hover {
+  background: #F3EBD8 !important;
+  border-color: #D4AF37 !important;
+  color: #6B4E10 !important;
+}
+
+.bb-readmore-chevron {
+  transition: transform 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.bb-readmore-btn.is-active .bb-readmore-chevron {
+  transform: rotate(180deg) !important;
+}

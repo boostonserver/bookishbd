@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\PreOrderPaymentRule;
+use App\Enums\PreOrderStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+final class PreOrderConfiguration extends Model
+{
+    protected $fillable = [
+        'product_id',
+        'status',
+        'starts_at',
+        'ends_at',
+        'expected_release_at',
+        'maximum_quantity',
+        'allocated_quantity',
+        'customer_purchase_limit',
+        'payment_rule',
+        'fixed_advance_amount',
+        'advance_percentage',
+        'required_delivery_charge',
+        'allow_customer_cancellation',
+        'cancellation_until',
+        'cancellation_fee_percentage',
+        'customer_message',
+        'version',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => PreOrderStatus::class,
+            'payment_rule' => PreOrderPaymentRule::class,
+            'starts_at' => 'immutable_datetime',
+            'ends_at' => 'immutable_datetime',
+            'expected_release_at' => 'immutable_datetime',
+            'maximum_quantity' => 'integer',
+            'allocated_quantity' => 'integer',
+            'customer_purchase_limit' => 'integer',
+            'fixed_advance_amount' => 'decimal:0',
+            'advance_percentage' => 'decimal:2',
+            'required_delivery_charge' => 'decimal:0',
+            'allow_customer_cancellation' => 'boolean',
+            'cancellation_until' => 'immutable_datetime',
+            'cancellation_fee_percentage' => 'decimal:2',
+            'version' => 'integer',
+        ];
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+}

@@ -1,0 +1,49 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        },
+        "backend-mcp": {
+            "command": "node",
+            "args": [
+                "C:/Users/BoostonCP/Desktop/mcp-collection/servers/backend-mcp/server.js"
+            ]
+        },
+        "code-impact-analyzer": {
+            "command": "node",
+            "args": [
+                "C:/Users/BoostonCP/Desktop/mcp-collection/servers/code-impact-analyzer/server.js"
+            ],
+            "env": {
+                "CIA_AI_ENABLED": "true",
+                "CIA_AI_PROVIDER": "auto"
+            }
+        },
+        "database-mcp": {
+            "command": "node",
+            "args": [
+                "C:/Users/BoostonCP/Desktop/mcp-collection/servers/database-mcp/server.js"
+            ],
+            "env": {
+                "DB_DEFAULT_DIALECT": "mariadb",
+                "DB_MIGRATION_SCOPE": "standard"
+            }
+        },
+        "laravel-code-pattern": {
+            "command": "node",
+            "args": [
+                "C:/Users/BoostonCP/Desktop/mcp-collection/servers/laravel-code-pattern/server.js"
+            ]
+        },
+        "ui-ux-mcp": {
+            "command": "node",
+            "args": [
+                "C:/Users/BoostonCP/Desktop/mcp-collection/servers/ui-ux-mcp/server.js"
+            ]
+        }
+    }
+}

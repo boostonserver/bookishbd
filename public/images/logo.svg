@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 12 612 236" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Google Fonts Embedded directly for 100% cross-browser accuracy -->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&amp;family=Playfair+Display:wght@700;800&amp;display=swap');
+      .brand-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        font-size: 112px;
+      }
+      .brand-accent {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 800;
+      }
+      .brand-tagline {
+        font-family: 'Hind Siliguri', sans-serif;
+        font-weight: 700;
+        font-size: 17.5px;
+      }
+    </style>
+
+    <!-- 24K Royal Gold Metallic Gradient -->
+    <linearGradient id="gold24k" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5CC"/>
+      <stop offset="20%" stop-color="#ECD06E"/>
+      <stop offset="45%" stop-color="#C29424"/>
+      <stop offset="70%" stop-color="#E5BE50"/>
+      <stop offset="90%" stop-color="#A87A13"/>
+      <stop offset="100%" stop-color="#7B5405"/>
+    </linearGradient>
+
+    <!-- Secondary Bright Gold for Subtitle -->
+    <linearGradient id="goldTagline" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FCE694"/>
+      <stop offset="50%" stop-color="#E5BE50"/>
+      <stop offset="100%" stop-color="#DFC480"/>
+    </linearGradient>
+
+    <!-- Subtle Premium Glow -->
+    <filter id="goldGlow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#C29424" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Bookshelf 'B' Capital Letter Mark -->
+  <g transform="translate(0, 18) scale(0.44)" filter="url(#goldGlow)">
+    <!-- Top Shelf Books -->
+    <rect x="25" y="0" width="18" height="55" rx="3" fill="url(#gold24k)"/>
+    <line x1="28" y1="12" x2="40" y2="12" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="28" y1="20" x2="40" y2="20" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="28" y1="28" x2="40" y2="28" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="28" y1="36" x2="40" y2="36" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="28" y1="44" x2="40" y2="44" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="49" y="0" width="18" height="55" rx="3" fill="url(#gold24k)"/>
+    <line x1="52" y1="12" x2="64" y2="12" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="52" y1="20" x2="64" y2="20" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="52" y1="28" x2="64" y2="28" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="52" y1="36" x2="64" y2="36" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="52" y1="44" x2="64" y2="44" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="73" y="0" width="18" height="55" rx="3" fill="url(#gold24k)"/>
+    <line x1="76" y1="12" x2="88" y2="12" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76" y1="20" x2="88" y2="20" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76" y1="28" x2="88" y2="28" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76" y1="36" x2="88" y2="36" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76" y1="44" x2="88" y2="44" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="97" y="0" width="18" height="55" rx="3" fill="url(#gold24k)"/>
+    <line x1="100" y1="12" x2="112" y2="12" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="20" x2="112" y2="20" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="28" x2="112" y2="28" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="36" x2="112" y2="36" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="44" x2="112" y2="44" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="122" y="38" width="56" height="17" rx="3" fill="url(#gold24k)"/>
+    <line x1="130" y1="46" x2="170" y2="46" stroke="#0A0908" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- 'B' Outer Spine Frame -->
+    <path d="
+      M 10 55
+      L 180 55
+      C 260 55, 305 95, 305 160
+      C 305 210, 265 240, 205 245
+      C 275 250, 320 285, 320 350
+      C 320 420, 260 460, 180 460
+      L 10 460
+      Z
+      
+      M 32 77
+      L 32 225
+      L 175 225
+      C 235 225, 282 195, 282 155
+      C 282 105, 240 77, 175 77
+      Z
+
+      M 32 247
+      L 32 438
+      L 175 438
+      C 240 438, 297 405, 297 350
+      C 297 295, 245 247, 175 247
+      Z
+    " fill="url(#gold24k)" fill-rule="evenodd"/>
+
+    <!-- Middle Chamber Books -->
+    <rect x="65" y="165" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="68" y1="175" x2="80" y2="175" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="185" x2="80" y2="185" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="195" x2="80" y2="195" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="205" x2="80" y2="205" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="215" x2="80" y2="215" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <rect x="89" y="165" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="92" y1="175" x2="104" y2="175" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="92" y1="185" x2="104" y2="185" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="92" y1="195" x2="104" y2="195" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="92" y1="205" x2="104" y2="205" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="92" y1="215" x2="104" y2="215" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <rect x="113" y="165" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="116" y1="175" x2="128" y2="175" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="116" y1="185" x2="128" y2="185" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="116" y1="195" x2="128" y2="195" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="116" y1="205" x2="128" y2="205" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="116" y1="215" x2="128" y2="215" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <g transform="translate(133, 168) rotate(16)">
+      <rect x="0" y="0" width="18" height="58" rx="3" fill="url(#gold24k)"/>
+      <line x1="3" y1="12" x2="15" y2="12" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="22" x2="15" y2="22" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="32" x2="15" y2="32" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="42" x2="15" y2="42" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- Lower Chamber Books -->
+    <rect x="38" y="420" width="55" height="17" rx="3" fill="url(#gold24k)"/>
+    <line x1="44" y1="428" x2="86" y2="428" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <g transform="translate(112, 380) rotate(-18)">
+      <rect x="0" y="0" width="18" height="58" rx="3" fill="url(#gold24k)"/>
+      <line x1="3" y1="12" x2="15" y2="12" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="22" x2="15" y2="22" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="32" x2="15" y2="32" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="3" y1="42" x2="15" y2="42" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <rect x="116" y="378" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="119" y1="388" x2="131" y2="388" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="119" y1="398" x2="131" y2="398" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="119" y1="408" x2="131" y2="408" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="119" y1="418" x2="131" y2="418" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="119" y1="428" x2="131" y2="428" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <rect x="140" y="378" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="143" y1="388" x2="155" y2="388" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="143" y1="398" x2="155" y2="398" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="143" y1="408" x2="155" y2="408" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="143" y1="418" x2="155" y2="418" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="143" y1="428" x2="155" y2="428" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+
+    <rect x="164" y="378" width="18" height="60" rx="3" fill="url(#gold24k)"/>
+    <line x1="167" y1="388" x2="179" y2="388" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="167" y1="398" x2="179" y2="398" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="167" y1="408" x2="179" y2="408" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="167" y1="418" x2="179" y2="418" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="167" y1="428" x2="179" y2="428" stroke="#0A0908" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 2. Typography: "ookishBD" (Starts at x=146, ends precisely at x=605) -->
+  <text x="146" y="195" class="brand-title" fill="#FAF5EA" letter-spacing="-1">
+    ookish<tspan class="brand-accent" fill="url(#gold24k)" letter-spacing="1" dx="6">BD</tspan>
+  </text>
+
+  <!-- 3. Subtitle / Tagline: Prominent, larger, bolder, ending EXACTLY flush with BD (x=605) -->
+  <text x="148" y="238" class="brand-tagline" fill="url(#goldTagline)" textLength="457" lengthAdjust="spacing">
+    বাংলাদেশের অনলাইন বইমেলা • PREMIER BOOKSTORE
+  </text>
+</svg>

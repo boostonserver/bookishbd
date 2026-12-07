@@ -1,0 +1,30 @@
+{
+    "agents": [
+        "antigravity",
+        "claude_code",
+        "codex",
+        "cursor",
+        "copilot"
+    ],
+    "cloud": true,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "packages": [
+        "realrashid/sweet-alert",
+        "spatie/laravel-activitylog",
+        "spatie/laravel-permission",
+        "fruitcake/laravel-debugbar"
+    ],
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "laravel-best-practices",
+        "pest-testing",
+        "tailwindcss-development",
+        "sweet-alert-development",
+        "laravel-permission-development",
+        "debug-using-debugbar",
+        "deploying-laravel-cloud"
+    ]
+}

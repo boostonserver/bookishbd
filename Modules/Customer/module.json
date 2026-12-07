@@ -1,0 +1,17 @@
+{
+    "name": "Customer",
+    "alias": "customer",
+    "description": "Professional customer account portal with golden AdminLTE design system.",
+    "keywords": [
+        "customer",
+        "account",
+        "orders",
+        "adminlte",
+        "golden-theme"
+    ],
+    "priority": 0,
+    "providers": [
+        "Modules\\Customer\\Providers\\CustomerServiceProvider"
+    ],
+    "files": []
+}

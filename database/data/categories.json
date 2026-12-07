@@ -1,0 +1,222 @@
+[
+    {
+        "name": "আইন ও বিচার",
+        "slug": "law-and-justice",
+        "is_featured": true,
+        "children": [
+            {
+                "name": "আইন",
+                "slug": "law",
+                "is_featured": true
+            },
+            {
+                "name": "হিউম্যান রাইটস",
+                "slug": "human-rights"
+            },
+            {
+                "name": "আইন সম্পর্কিত বিবিধ বই",
+                "slug": "miscellaneous-law-books"
+            },
+            {
+                "name": "অ্যাডমিনিস্ট্রেটিভ ল",
+                "slug": "administrative-law"
+            },
+            {
+                "name": "ব্যাংকিং এন্ড কমার্স ল",
+                "slug": "banking-and-commerce-law"
+            },
+            {
+                "name": "সিভিল প্রসিউডর এন্ড প্র্যাক্টিস ল",
+                "slug": "civil-procedure-and-practice-law"
+            },
+            {
+                "name": "কর্পোরেট ল",
+                "slug": "corporate-law"
+            },
+            {
+                "name": "ক্রিমিনাল ল",
+                "slug": "criminal-law"
+            },
+            {
+                "name": "লেবার / সার্ভিস ল’স",
+                "slug": "labor-service-laws"
+            },
+            {
+                "name": "ম্যানুয়ালস ল’স",
+                "slug": "manuals-laws"
+            }
+        ]
+    },
+    {
+        "name": "আত্ম-উন্নয়ন, মোটিভেশনাল ও মেডিটেশন",
+        "slug": "self-help-motivation-meditation"
+    },
+    {
+        "name": "আরবী ভাষা শিক্ষা",
+        "slug": "arabic-language-learning"
+    },
+    {
+        "name": "ইতিহাস ও ঐতিহ্য",
+        "slug": "history-and-heritage"
+    },
+    {
+        "name": "ইসলামি বই",
+        "slug": "islamic-books"
+    },
+    {
+        "name": "উপন্যাস",
+        "slug": "novels"
+    },
+    {
+        "name": "একাডেমিক",
+        "slug": "academic"
+    },
+    {
+        "name": "কমিকস, নকশা ও ছবির গল্প",
+        "slug": "comics-design-and-picture-stories"
+    },
+    {
+        "name": "কম্পিউটার, ইন্টারনেট, ফ্রিল্যান্সিং ও আউটসোর্সিং",
+        "slug": "computer-internet-freelancing-outsourcing",
+        "is_featured": true
+    },
+    {
+        "name": "কৃষি ও কৃষক",
+        "slug": "agriculture-and-farmers"
+    },
+    {
+        "name": "খেলাধুলা",
+        "slug": "sports"
+    },
+    {
+        "name": "গণমাধ্যম ও সাংবাদিকতা",
+        "slug": "media-and-journalism"
+    },
+    {
+        "name": "গণিত, বিজ্ঞান ও প্রযুক্তি",
+        "slug": "mathematics-science-and-technology",
+        "is_featured": true
+    },
+    {
+        "name": "গল্প",
+        "slug": "stories"
+    },
+    {
+        "name": "ছড়া, কবিতা ও আবৃত্তি",
+        "slug": "rhymes-poetry-and-recitation"
+    },
+    {
+        "name": "জীবনী, স্মৃতিচারণ ও সাক্ষাৎকার",
+        "slug": "biography-memoir-and-interview"
+    },
+    {
+        "name": "ড্রয়িং, পেইন্টিং, ডিজাইন ও ফটোগ্রাফি",
+        "slug": "drawing-painting-design-and-photography"
+    },
+    {
+        "name": "দর্শন বিষয়ক বই",
+        "slug": "philosophy",
+        "is_featured": true
+    },
+    {
+        "name": "নাটক",
+        "slug": "drama"
+    },
+    {
+        "name": "নাটকের বই",
+        "slug": "plays"
+    },
+    {
+        "name": "পরিবার ও প্যারেন্টিং",
+        "slug": "family-and-parenting"
+    },
+    {
+        "name": "পরিবেশ ও প্রকৃতি",
+        "slug": "environment-and-nature"
+    },
+    {
+        "name": "প্রফেশনাল, জার্নাল ও রেফারেন্স",
+        "slug": "professional-journal-and-reference"
+    },
+    {
+        "name": "প্রবন্ধ",
+        "slug": "essays",
+        "is_featured": true
+    },
+    {
+        "name": "প্রাণী ও জীবজগৎ",
+        "slug": "animals-and-wildlife"
+    },
+    {
+        "name": "ফ্যাশন ও রূপচর্চা",
+        "slug": "fashion-and-beauty"
+    },
+    {
+        "name": "বাংলাদেশ",
+        "slug": "bangladesh"
+    },
+    {
+        "name": "বিদেশি ভাষার বই",
+        "slug": "foreign-language-books",
+        "is_featured": true
+    },
+    {
+        "name": "বিশেষ সংগ্রহ",
+        "slug": "special-collection"
+    },
+    {
+        "name": "ব্যঙ্গ ও রম্যরচনা",
+        "slug": "satire-and-humor"
+    },
+    {
+        "name": "ব্যবসা, বিনিয়োগ ও অর্থনীতি",
+        "slug": "business-investment-and-economics"
+    },
+    {
+        "name": "ভর্তি, নিয়োগ ও প্রস্তুতি পরীক্ষা",
+        "slug": "admission-job-and-preparation"
+    },
+    {
+        "name": "ভাষণ",
+        "slug": "speeches"
+    },
+    {
+        "name": "ভ্রমণ ও প্রবাস",
+        "slug": "travel-and-expatriate",
+        "is_featured": true
+    },
+    {
+        "name": "রহস্য, গোয়েন্দা, ভৌতিক, থ্রিলার ও অ্যাডভেঞ্চার",
+        "slug": "mystery-detective-horror-thriller-adventure",
+        "is_featured": true
+    },
+    {
+        "name": "রাজনীতি বিষয়ক বই",
+        "slug": "politics"
+    },
+    {
+        "name": "রান্নাবান্না, খাদ্য ও পুষ্টি",
+        "slug": "cooking-food-and-nutrition"
+    },
+    {
+        "name": "শিশু-কিশোর বই",
+        "slug": "children-and-teen-books"
+    },
+    {
+        "name": "সংগীত, চলচ্চিত্র ও বিনোদন",
+        "slug": "music-film-and-entertainment"
+    },
+    {
+        "name": "সমাজ, সভ্যতা ও সংস্কৃতি",
+        "slug": "society-civilization-and-culture"
+    },
+    {
+        "name": "সায়েন্স ফিকশন",
+        "slug": "science-fiction"
+    },
+    {
+        "name": "স্বাস্থ্য, পরিচর্যা ও রোগ নিরাময়",
+        "slug": "health-care-and-treatment",
+        "is_featured": true
+    }
+]

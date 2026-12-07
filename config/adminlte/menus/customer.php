@@ -1,0 +1,201 @@
+<?php
+
+return [
+    // Top navigation.
+    [
+        'text' => 'Front Store',
+        'route' => 'index',
+        'icon' => 'fas fa-globe',
+        'topnav' => true,
+    ],
+    [
+        'type' => 'navbar-search',
+        'text' => 'search',
+        'topnav_right' => true,
+    ],
+    [
+        'type' => 'fullscreen-widget',
+        'topnav_right' => true,
+    ],
+
+    // Sidebar.
+    [
+        'type' => 'sidebar-menu-search',
+        'text' => 'search',
+    ],
+    [
+        'key' => 'customer.dashboard',
+        'text' => 'Dashboard',
+        'route' => 'customer.dashboard',
+        'active' => ['customer/dashboard'],
+        'icon' => 'fas fa-fw fa-tachometer-alt',
+    ],
+
+    ['header' => 'MY ACCOUNT'],
+    [
+        'key' => 'customer.account',
+        'text' => 'My Account',
+        'route' => 'customer.account.profile.edit',
+        'active' => ['customer/account/profile*'],
+        'icon' => 'fas fa-fw fa-user-circle',
+    ],
+    [
+        'key' => 'customer.account-settings',
+        'text' => 'Account Settings',
+        'icon' => 'fas fa-fw fa-user-cog',
+        'submenu' => [
+            [
+                'text' => 'Profile',
+                'route' => 'customer.account.profile.edit',
+                'active' => ['customer/account/profile*'],
+                'icon' => 'fas fa-fw fa-id-card',
+            ],
+            [
+                'text' => 'Address',
+                'route' => 'customer.addresses.index',
+                'active' => ['customer/addresses*'],
+                'icon' => 'fas fa-fw fa-map-marker-alt',
+                'feature' => 'addresses',
+                'badge' => 'addresses',
+            ],
+            [
+                'text' => 'My Bkash Account',
+                'route' => 'customer.payment-methods.index',
+                'active' => ['customer/payment-methods*'],
+                'icon' => 'fas fa-fw fa-mobile-alt',
+                'feature' => 'saved_payment_methods',
+            ],
+            [
+                'text' => 'Change Password',
+                'route' => 'customer.account.password.edit',
+                'active' => ['customer/account/password*'],
+                'icon' => 'fas fa-fw fa-lock',
+            ],
+        ],
+    ],
+
+    ['header' => 'SHOPPING'],
+    [
+        'key' => 'customer.orders',
+        'text' => 'My Orders',
+        'route' => 'customer.orders.index',
+        'active' => ['customer/orders*'],
+        'icon' => 'fas fa-fw fa-shopping-bag',
+        'feature' => 'orders',
+        'badge' => 'orders',
+    ],
+    [
+        'key' => 'customer.preorders',
+        'text' => 'My Pre-Orders',
+        'url' => 'customer/orders?type=preorder',
+        'icon' => 'fas fa-fw fa-bolt text-warning',
+        'feature' => 'orders',
+    ],
+    [
+        'key' => 'customer.ebook-library',
+        'text' => 'My eBook Library',
+        'route' => 'customer.ebook-library.index',
+        'active' => ['customer/ebook-library*'],
+        'icon' => 'fas fa-fw fa-book-reader',
+        'feature' => 'ebook_library',
+    ],
+    [
+        'key' => 'customer.courses',
+        'text' => 'My Courses',
+        'route' => 'customer.courses.index',
+        'active' => ['customer/courses*'],
+        'icon' => 'fas fa-fw fa-graduation-cap',
+        'feature' => 'courses',
+    ],
+    [
+        'key' => 'customer.vouchers',
+        'text' => 'Apply Voucher',
+        'route' => 'customer.vouchers.index',
+        'active' => ['customer/vouchers*'],
+        'icon' => 'fas fa-fw fa-ticket-alt',
+        'feature' => 'vouchers',
+    ],
+
+    ['header' => 'LIBRARY & LISTS'],
+    [
+        'key' => 'customer.lists',
+        'text' => 'My Lists',
+        'route' => 'customer.lists.index',
+        'active' => ['customer/lists*'],
+        'icon' => 'fas fa-fw fa-list',
+        'feature' => 'lists',
+    ],
+    [
+        'key' => 'customer.bookshelf',
+        'text' => 'My Bookshelf',
+        'route' => 'customer.bookshelf.index',
+        'active' => ['customer/bookshelf*'],
+        'icon' => 'fas fa-fw fa-book',
+        'feature' => 'bookshelf',
+    ],
+    [
+        'key' => 'customer.wishlist',
+        'text' => 'My Wishlist',
+        'route' => 'customer.wishlist.index',
+        'active' => ['customer/wishlist*'],
+        'icon' => 'fas fa-fw fa-heart',
+        'feature' => 'wishlist',
+        'badge' => 'wishlist',
+    ],
+    [
+        'key' => 'customer.interests',
+        'text' => 'My Interests',
+        'route' => 'customer.interests.index',
+        'active' => ['customer/interests*'],
+        'icon' => 'fas fa-fw fa-tags',
+        'feature' => 'interests',
+    ],
+
+    ['header' => 'COMMUNITY'],
+    [
+        'key' => 'customer.reviews',
+        'text' => 'My Rating & Reviews',
+        'route' => 'customer.reviews.index',
+        'active' => ['customer/reviews*'],
+        'icon' => 'fas fa-fw fa-star',
+        'feature' => 'reviews',
+        'badge' => 'reviews',
+    ],
+    [
+        'key' => 'customer.following-authors',
+        'text' => 'My Following Authors',
+        'route' => 'customer.following-authors.index',
+        'active' => ['customer/following-authors*'],
+        'icon' => 'fas fa-fw fa-user-plus',
+        'feature' => 'following_authors',
+    ],
+
+    ['header' => 'REWARDS'],
+    [
+        'key' => 'customer.wallet',
+        'text' => 'My Wallet Balance',
+        'route' => 'customer.wallet.index',
+        'active' => ['customer/wallet*'],
+        'icon' => 'fas fa-fw fa-wallet',
+        'feature' => 'wallet',
+        'badge' => 'wallet',
+    ],
+    [
+        'key' => 'customer.points',
+        'text' => 'My Points',
+        'route' => 'customer.points.index',
+        'active' => ['customer/points*'],
+        'icon' => 'fas fa-fw fa-coins',
+        'feature' => 'points',
+        'badge' => 'points',
+    ],
+
+    ['header' => 'ACCOUNT CONTROL'],
+    [
+        'key' => 'customer.logout',
+        'text' => 'Log Out',
+        'route' => 'customer.logout',
+        'icon' => 'fas fa-fw fa-sign-out-alt text-danger',
+        'id' => 'customer-sidebar-logout-btn',
+    ],
+];

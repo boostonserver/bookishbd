@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Enums;
+
+enum OrderStatus: string
+{
+    case Pending = 'pending';
+    case Confirmed = 'confirmed';
+    case Processing = 'processing';
+    case Packed = 'packed';
+    case Shipped = 'shipped';
+    case Delivered = 'delivered';
+    case Cancelled = 'cancelled';
+    case Refunded = 'refunded';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Pending => 'Pending',
+            self::Confirmed => 'Confirmed',
+            self::Processing => 'Processing',
+            self::Packed => 'Packed',
+            self::Shipped => 'Shipped',
+            self::Delivered => 'Delivered',
+            self::Cancelled => 'Cancelled',
+            self::Refunded => 'Refunded',
+        };
+    }
+
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::Pending => 'warning',
+            self::Confirmed => 'info',
+            self::Processing => 'primary',
+            self::Packed => 'secondary',
+            self::Shipped => 'info',
+            self::Delivered => 'success',
+            self::Cancelled => 'danger',
+            self::Refunded => 'dark',
+        };
+    }
+}

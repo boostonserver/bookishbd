@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../../themes/default";
+
+@theme {
+    /* Typography - Universal 100% Hind Siliguri */
+    --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    --font-kalpurush: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+    --font-bengali: "Hind Siliguri", sans-serif;
+
+    /* Brand colors */
+    --color-gold: #c9a84c;
+    --color-royal-light: #fdfbf7;
+    --color-royal-gold: #faf5ea;
+    --color-border-gold: #e6d7b8;
+    --color-text-brown: #2c2213;
+    --color-text-gold: #9a7318;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+    }
+}

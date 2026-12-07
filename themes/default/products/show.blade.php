@@ -298,7 +298,7 @@
 
                         @if ($isPreOrder)
                             <span class="bb-prod-stock-pill pre-order inline-flex items-center gap-1">
-                                <svg class="h-3 w-3 text-white inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <svg class="h-3 w-3 text-[#92400E] shrink-0 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                                 <span>{{ $stockText }}</span>
                             </span>
                         @elseif ($isInStock)

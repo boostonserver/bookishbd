@@ -37,7 +37,7 @@
             </div>
         </section>
 
-        <section class="px-6 md:px-12">
+        <section class="px-3 sm:px-6 md:px-12">
             <div class="mx-auto max-w-[1250px]">
                 <div class="mb-8 flex flex-col gap-4 border-b border-gold/40 pb-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -85,7 +85,7 @@
                                     $offer = $offerData->offer;
                                     $products = $offerData->products;
                                 @endphp
-                                <section class="rounded-3xl border border-[#E5D5B8] bg-[#FAF5EA]/40 p-6 md:p-8 shadow-xs">
+                                <section class="rounded-2xl sm:rounded-3xl border border-[#E5D5B8] bg-[#FAF5EA]/40 p-3.5 sm:p-6 md:p-8 shadow-xs">
                                     <!-- Campaign Header -->
                                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#E5D5B8]/80 pb-5">
                                         <div>
@@ -127,7 +127,7 @@
                                     </div>
 
                                     <!-- Single Book Cards Grid -->
-                                    <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                                    <div class="mt-5 sm:mt-6 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                         @foreach ($products as $product)
                                             @include('components._product-card', [
                                                 'product' => $product,

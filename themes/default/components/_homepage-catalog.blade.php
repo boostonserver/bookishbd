@@ -477,7 +477,7 @@
                     <div class="bb-section-header">
                         <div>
                             <h2 class="bb-section-title inline-flex items-center gap-2">
-                                <svg class="h-5 w-5 text-amber-600 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+                                <svg class="h-5 w-5 text-amber-600 shrink-0 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
                                 <span>বিশেষ ছাড় ও প্রকাশনী ক্যাম্পেইন</span>
                             </h2>
                             <p class="mt-1 text-xs text-gray-500">
@@ -524,8 +524,8 @@
         @endif
 
         <!-- SECTION 6: প্রি-অর্ডার -->
-        <section class="px-6 md:px-12">
-            <div class="max-w-[1250px] mx-auto bg-[#FAF5EA] border border-[#E6D7B8] rounded-3xl p-6 md:p-8 space-y-6 shadow-sm">
+        <section class="px-3 sm:px-6 md:px-12">
+            <div class="max-w-[1250px] mx-auto bg-[#FAF5EA] border border-[#E6D7B8] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 space-y-6 shadow-sm">
                 <div class="bb-section-header" style="border-bottom-color: rgba(201, 168, 76, 0.3) !important;">
                     <h2 class="bb-section-title">
                         আসন্ন বইয়ের প্রি-অর্ডার

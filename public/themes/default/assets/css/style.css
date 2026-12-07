@@ -904,17 +904,18 @@ body {
   }
 
   .bb-logo-img {
-    height: 34px !important;
-    max-width: 140px !important;
+    height: 28px !important;
+    max-width: 115px !important;
   }
 
   .bb-actions-group {
-    gap: 6px !important;
+    gap: 5px !important;
     margin-left: auto !important;
+    flex-shrink: 0 !important;
   }
 
   .bb-action-pill {
-    padding: 7px 8px !important;
+    padding: 6px 7px !important;
     font-size: 12px !important;
     gap: 4px !important;
     border-radius: 9px !important;
@@ -1406,12 +1407,49 @@ body {
   min-width: 0 !important;
 }
 
+@media (max-width: 640px) {
+  .bb-section-header {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  .bb-section-title {
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+  }
+
+  .bb-book-price {
+    font-size: 13px !important;
+  }
+
+  .bb-book-cart-btn {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+  }
+
+  .bb-card-wishlist-btn {
+    width: 26px !important;
+    height: 26px !important;
+    top: 6px !important;
+    right: 6px !important;
+  }
+
+  .bb-book-badge {
+    max-width: calc(100% - 40px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+
 .bb-book-price {
   font-family: 'Outfit', sans-serif !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   color: #1A1612 !important;
   line-height: 1.15 !important;
+  white-space: nowrap !important;
 }
 
 @media (min-width: 640px) {
@@ -2827,6 +2865,7 @@ body {
   font-family: 'Hind Siliguri', sans-serif !important;
   font-size: 13px !important;
   font-weight: 600 !important;
+  line-height: 38px !important;
   color: #181512 !important;
   outline: none !important;
   cursor: pointer !important;
@@ -3008,17 +3047,14 @@ body {
 
 @media (max-width: 768px) {
   .bb-product-breadcrumb {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    white-space: nowrap !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+    column-gap: 6px !important;
+    overflow: visible !important;
+    white-space: normal !important;
     font-size: 12px !important;
     padding-bottom: 4px !important;
     margin-bottom: 12px !important;
-  }
-  .bb-product-breadcrumb::-webkit-scrollbar {
-    display: none !important;
   }
 }
 
@@ -4006,6 +4042,7 @@ body {
   transition: all 0.2s ease !important;
   box-shadow: 0 2px 8px rgba(201, 168, 76, 0.25) !important;
   flex-shrink: 0 !important;
+  white-space: nowrap !important;
 }
 
 .bb-preorder-btn-card:hover {
@@ -4124,7 +4161,8 @@ body {
 
 @media (max-width: 480px) {
   .bb-order-actions-grid {
-    gap: 8px !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
   }
 }
 

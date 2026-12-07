@@ -2,18 +2,22 @@
 
 Ei project-er shob AI Agent (Antigravity, Claude, Cursor, Gemini)-er jonno nirdeshona:
 
-1. **Language**: Sorbodha Banglish e kotha bolte hobe.
+1. **Language**: Sorbodha Banglish e short ebong point-to-point kotha bolte hobe.
 2. **Memory & Rules**: Proti session er shuru te `PROJECT_RULES.md` ebong `PROJECT_MEMORY.md` porte hobe.
 3. **Surgical Updates**: Kono bug fix ba kajer somoy file er puron code shuru theke shesh porjonto porte hobe, ebong surgical update korte hobe. Pura file replace kora jabe na.
-4. **Discussion First**: Huthat kono kaj kora jabe na, age user-er sathe alochona o jukti diye kaj thik korte hobe.
+4. **Discussion & Permission First**: Huthat kono kaj kora jabe na; age user-er sathe alochona o jukti diye kaj thik kore explicit permission nite hobe (Strict Scope).
 5. **Path Transparency**: Kajer somoy file er location bolte hobe ebong task sesh hole local file path sposto vabe janate hobe.
-6. **Testing**: Coding local computer-e korte hobe, kintu user seta live hosting-e test korben. Local testing dorkar nei.
+6. **Testing & Live Safety**: Coding local computer-e korte hobe, user live hosting-e test korben. Live site/data safety, 0-bug check, CSRF, `e()`/Blade XSS escape, prepared bindings o `DB::transaction()` nishchit korte hobe.
 7. **Sync Memory**: Kono kaj complete hole ba notun decision neya hole sathe sathe `PROJECT_MEMORY.md` update korte hobe.
 
 ---
 
-## 📱 TRIPLE-VIEWPORT RESPONSIVE AUDIT MANDATE (DESKTOP, TABLET & MOBILE LAW):
-BookishBD-te kono Dark Mode nei, eta strictly ১০০% Luxury Light Mode (Cream, Gold & White Theme)। Tai kono UI changes-er somoy Desktop (1440px), Tablet (768px) ebong Mobile (375px/390px)—ei ৩-ti device view-ei protiti element (Image aspect ratio, text truncation, button baseline alignment, icon padding) shukhkho bhabe screenshot tule o chokhe dekhe verify korte hobe। Kono text unreadable, washed out, low-contrast, ba mobile/tablet-e misaligned thaka STRICTLY PROHIBITED।
+## 📱 MULTIMODAL VISUAL-FIRST & TRIPLE-VIEWPORT AUDIT MANDATE (DESKTOP, TABLET & MOBILE LAW):
+BookishBD-te kono Dark Mode nei, eta strictly ১০০% Luxury Light Mode (Cream, Gold `#C9A84C` & White Theme, 60-30-10 balance)। Ondher moto CSS/UI code lekha strictly prohibited:
+- **Step 1 (Pre-Change Visual Audit)**: Kaj shuru korar age Playwright script diye Desktop (`1920x1080` / `1440px`), Tablet (`768px`) ebong Mobile (`375px/390px`) screenshot tule `read_file` tool diye nijer chokhe inspect korte hobe।
+- **Step 2 (Surgical Polish)**: Cheap AI vibe/glow/gradient dur kora, weight strictly `400/500/600` (no `800`), fixed icon container (`36px`/`40px`), flat 1px micro-borders ebong responsive alignment ensure kora।
+- **Step 3 (Post-Change Visual Verification)**: Code change-er por abar Playwright screenshot tule `read_file` diye verify korte hobe kono distortion, regression, unreadable, washed out, low-contrast text, ba mobile/tablet misalignment nei।
+- **Step 4 (Summary & Version Sync)**: Kaj sheshe visual proof o summary janano ebong `PROJECT_MEMORY.md` sync kora।
 
 ---
 

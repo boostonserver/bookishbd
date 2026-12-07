@@ -2332,3 +2332,5 @@
     - Generated passwordless ed25519 SSH key (`C:\Users\Cyberplanet IT\.ssh\id_ed25519` / `.pub`), authorized it on live server `bookishb2@91.99.106.230` and GitHub (`origin`), and switched `origin` remote to `git@github.com:boostonserver/bookishbd.git`.
     - Backed up old shallow `bookishbd.git` on live server to `bookishbd.git.bak`, reinitialized clean bare repo preserving `hooks/post-receive`, and deployed `master`.
     - Fixed fatal static call `SettingService::clearCache()` -> `app(SettingService::class)->clearCache()` in `database/migrations/2026_12_07_123000_add_payment_gateway_settings.php` (lines 241 & 254) so live migration, Vite build, and cache clear pass cleanly.
+  - **Project Rules Synchronization (`PROJECT_RULES.md`, `AGENTS.md`) (2026-12-07)**:
+    - Added 4-step Multimodal Visual-First UI Redesign Protocol (Playwright pre/post `1920x1080`/`1440px`, `768px`, `375px` screenshot + `read_file` inspection), Strict Live Safety / 0-Bug / Permission First / Short Banglish rules, and Laravel 11/12 security standards while preserving BookishBD's 100% Luxury Light (Cream, Gold `#C9A84C`, White) palette.

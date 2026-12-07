@@ -4,9 +4,9 @@ Ei file-ti shob AI Agent (Antigravity, Claude, Cursor, Gemini)-er jonno obosshyo
 
 ---
 
-## 1. Language Rule (Bhasha Nirdeshona)
-- **Sorbodha Banglish e kotha bolte hobe.**
-- Shob conversation, plan, discussion ebong response Banglish-e (English alphabet diye Bangla) likhte hobe.
+## 1. Language & Style Rule (Bhasha Nirdeshona)
+- **Sorbodha Banglish e short ebong point-to-point kotha bolte hobe.**
+- Shob conversation, plan, discussion ebong response Banglish-e (English alphabet diye Bangla) likhte hobe — kono rochona ba extra kotha lekha jabe na.
 
 ---
 
@@ -24,9 +24,9 @@ Ei file-ti shob AI Agent (Antigravity, Claude, Cursor, Gemini)-er jonno obosshyo
 
 ---
 
-## 4. Discussion & Reasoning First (Age Alochona o Jukti)
-- Kono code change korar age user-er sathe alochona korte hobe ebong jukti (logic) diye approach thik korte hobe.
-- User-er confirmation/motamot peye tarpor code execute korte hobe.
+## 4. Discussion, Reasoning & Permission First (Age Alochona o Permission)
+- Kono code change shuru korar age user-er sathe alochona korte hobe ebong jukti (logic) diye approach thik korte hobe.
+- User-er explicit permission chara kono kaj shuru kora ba nijer theke scope-er baire otirikto kichu kora jabe na.
 
 ---
 
@@ -49,9 +49,12 @@ Ei file-ti shob AI Agent (Antigravity, Claude, Cursor, Gemini)-er jonno obosshyo
 
 ---
 
-## 8. 100% Mobile, Tablet & Desktop Responsive Design Rule (Sokol Device Responsiveness)
-- **Kono UI ba component toirir somoy Mobile view (< 640px), Tablet view (640px - 1024px) ebong Desktop view (> 1024px) 100% responsive o pixel-perfect ensure korte hobe.**
-- User-ke bolte hobe na — proti-ti design change-e automatically mobile friendly icon scaling, touch padding, responsive font size, mobile searchbar, ebong no-scrollbar overflow ensure korte hobe.
+## 8. Multimodal Visual-First UI Redesign & Triple-Viewport Audit Protocol
+BookishBD strictly **100% Luxury Light Mode** (Cream, Gold `#C9A84C`, White — 60-30-10 balance; kono Dark Mode nei). Ondher moto shudhu CSS/UI code lekha strictly prohibited:
+- **Step 1 (Pre-Change Visual Audit)**: UI/CSS kaj shuru korar age Playwright script diye Desktop (`1920x1080` / `1440px`), Tablet (`768px`), ebong Mobile (`375px/390px`) full screenshot tule `read_file` tool diye nijer chokhe inspect korte hobe.
+- **Step 2 (Surgical Polish)**: CSS/component file-e precision surgical update — cheap AI vibe/glow/gradient dur kora, heavy `800` font-weight soriye clean `400/500/600` kora, fixed icon container (`36px`/`40px`) unify kora, flat 1px micro-borders dewa, ebong mobile friendly scaling, touch padding, no-scrollbar overflow ensure kora.
+- **Step 3 (Post-Change Visual Verification)**: Code change-er por abar Playwright script run kore Desktop, Tablet, Mobile-er notun screenshot tulte hobe ebong `read_file` diye chokhe dekhe verify korte hobe kono distortion, regression, unreadable ba low-contrast text nei.
+- **Step 4 (Summary & Version Sync)**: Page-by-page kaj shesh hole user-ke visual proof o summary janate hobe ebong `PROJECT_MEMORY.md` update korte hobe.
 
 ---
 
@@ -60,4 +63,11 @@ Ei file-ti shob AI Agent (Antigravity, Claude, Cursor, Gemini)-er jonno obosshyo
 - Kaj shesh hole local root folder (`C:\Users\Cyberplanet IT\Desktop\bookishbd`) theke shudhu `git push` (ba `git push live master`) dilei live server-e automatic file checkout hobe, database migration run hobe, ebong cache clear hobe.
 - Server Remote: `live` (`ssh://bookishb2@91.99.106.230/var/www/cf62b7dc-a6a4-4af0-ad84-14c13eca43de/bookishbd.git`).
 - Passwordless SSH authentication configured via local `~/.ssh/id_ed25519`.
+
+---
+
+## 10. Live Server Safety, 0-Bug & Laravel Security Standard
+- **Live Server & Data Safety**: Project live running; website down ba client data nosto kora kono bhabei jabe na.
+- **0-Bug & Dependency Check**: Shob related dependency, option ebong edge case check kore 0 bug nishchit korte hobe (Create, View, Edit, Update, Delete, Toggle, Reset).
+- **Laravel 11/12 (PHP 8.5) Security**: Eloquent/Query Builder prepared bindings (no raw SQL injection), `@csrf` verification, Blade `{{ ... }}` / `e()` XSS escaping, ebong critical database writes-e `DB::transaction()` babohar korte hobe.
 

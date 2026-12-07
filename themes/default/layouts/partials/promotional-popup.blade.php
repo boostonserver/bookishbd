@@ -1,18 +1,22 @@
 @php
     $popupService = app(\App\Services\PopupService::class);
     $isPopupEnabled = $popupService->isEnabled();
-    $popupImgUrl = $popupService->getImageUrl();
     $popupTarget = $popupService->get('popup_target_page', 'homepage');
     $isMatchingPage = $popupTarget === 'all' || request()->is('/');
+    $resolvedPopup = ($isPopupEnabled && $isMatchingPage)
+        ? $popupService->resolveForCustomer(auth('customer')->check())
+        : null;
 @endphp
 
-@if ($isPopupEnabled && !empty($popupImgUrl) && $isMatchingPage)
+@if ($resolvedPopup !== null)
     @php
-        $popupLink = $popupService->get('popup_link', '/offers');
+        $popupImgUrl = $resolvedPopup['image_url'];
+        $popupLink = $resolvedPopup['link'];
+        $popupTitle = $resolvedPopup['title'];
+        $popupAudience = $resolvedPopup['audience'];
         $openNewTab = $popupService->get('popup_open_new_tab', '0') === '1';
         $delaySec = (float) $popupService->get('popup_delay_seconds', '2');
         $frequency = $popupService->get('popup_frequency', 'session');
-        $popupTitle = $popupService->get('popup_title', 'Promotional Offer');
     @endphp
 
     {{-- Rokomari Style Promotional Popup Modal --}}
@@ -35,7 +39,7 @@
         (function() {
             var frequency = '{{ $frequency }}';
             var delayMs = {{ $delaySec * 1000 }};
-            var storageKey = 'bb_promo_popup_closed_v1';
+            var storageKey = 'bb_promo_popup_closed_v1_{{ $popupAudience }}';
 
             function shouldShowPopup() {
                 if (frequency === 'always') return true;

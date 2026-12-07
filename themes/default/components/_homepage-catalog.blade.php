@@ -292,7 +292,8 @@
 
                     const startAutoplay = () => {
                         if (!slides || slides.length <= 1) return;
-                        autoplayTimer = setInterval(nextSlide, 5500);
+                        clearInterval(autoplayTimer);
+                        autoplayTimer = setInterval(nextSlide, 4000);
                     };
 
                     const restartAutoplay = () => {
@@ -322,10 +323,6 @@
                         if (elements.previousButton) elements.previousButton.classList.add('hidden');
                         if (elements.nextButton) elements.nextButton.classList.add('hidden');
                     }
-
-                    // Pause autoplay on mouse hover, resume on mouse leave
-                    sliderEl.addEventListener('mouseenter', () => clearInterval(autoplayTimer));
-                    sliderEl.addEventListener('mouseleave', () => startAutoplay());
 
                     // Keyboard navigation
                     sliderEl.addEventListener('keydown', (e) => {

@@ -28,8 +28,8 @@
             <!-- Search Form -->
             <div class="max-w-md mx-auto mb-6">
                 <form action="{{ route('search') }}" method="GET" class="flex bg-[#FAF8F5] border border-[#DFCEB4] rounded-xl overflow-hidden focus-within:border-[#C9A84C] focus-within:ring-2 focus-within:ring-[#C9A84C]/20 transition">
-                    <input type="text" name="q" placeholder="বই, লেখক বা বিষয় দিয়ে খুঁজুন..." autocomplete="off" class="flex-1 bg-transparent px-4 py-2.5 text-xs sm:text-sm text-[#181512] outline-none" style="font-family: 'Hind Siliguri', sans-serif;">
-                    <button type="submit" class="bg-[#181512] text-[#FAF5EA] px-5 py-2.5 text-xs font-bold hover:bg-[#332B24] transition flex items-center gap-1.5 cursor-pointer">
+                    <input type="text" name="q" placeholder="বই, লেখক বা বিষয় দিয়ে খুঁজুন..." autocomplete="off" class="flex-1 min-w-0 bg-transparent px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-[#181512] outline-none" style="font-family: 'Hind Siliguri', sans-serif;">
+                    <button type="submit" class="bg-[#181512] text-[#FAF5EA] px-4 sm:px-5 py-2.5 text-xs font-bold hover:bg-[#332B24] transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>

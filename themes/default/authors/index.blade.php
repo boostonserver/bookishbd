@@ -43,7 +43,8 @@
                     <select name="sort"
                         onchange="this.form.submit()"
                         aria-label="সাজানোর ধরন"
-                        class="h-10 bg-white border border-[#E6D7B8] rounded-xl px-3 text-xs font-medium text-[#181512] focus:outline-none focus:border-[#C9A84C] cursor-pointer">
+                        style="height: 40px; padding-top: 0; padding-bottom: 0; line-height: 38px;"
+                        class="h-10 py-0 bg-white border border-[#E6D7B8] rounded-xl px-3 text-xs font-medium text-[#181512] focus:outline-none focus:border-[#C9A84C] cursor-pointer">
                         <option value="popular" {{ ($sort ?? 'popular') === 'popular' ? 'selected' : '' }}>সর্বাধিক বই</option>
                         <option value="name_asc" {{ ($sort ?? '') === 'name_asc' ? 'selected' : '' }}>নাম অনুযায়ী (ক-হ / A-Z)</option>
                     </select>

@@ -115,10 +115,10 @@
                     const matchesFilter = activeFilter !== 'with_children' || hasChildren;
 
                     if (matchesQuery && matchesFilter) {
-                        card.classList.remove('hidden');
+                        card.style.removeProperty('display');
                         visibleCount++;
                     } else {
-                        card.classList.add('hidden');
+                        card.style.setProperty('display', 'none', 'important');
                     }
                 });
 

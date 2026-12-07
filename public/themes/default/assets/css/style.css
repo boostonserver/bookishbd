@@ -1124,10 +1124,10 @@ body {
 
 .bb-category-name {
   font-family: 'Hind Siliguri', sans-serif !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   color: #181512 !important;
-  line-height: 1.38 !important;
+  line-height: 1.3 !important;
   padding: 0 !important;
   margin-bottom: 6px !important;
   transition: color 0.15s ease !important;
@@ -1135,8 +1135,8 @@ body {
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   box-sizing: border-box !important;
 }
 

@@ -20,6 +20,10 @@ class AuthenticatedSessionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -28,6 +32,15 @@ class AuthenticatedSessionController extends Controller
         if (! Auth::guard('publisher')->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        $publisher = Auth::guard('publisher')->user();
+        if ($publisher !== null && ! $publisher->is_active) {
+            Auth::guard('publisher')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'আপনার প্রকাশক অ্যাকাউন্টটি বর্তমানে নিষ্ক্রিয় রয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।',
             ]);
         }
 

@@ -132,6 +132,10 @@
                             const img = new Image();
                             img.src = slide.image_url;
                         }
+                        if (slide && slide.image_mobile_url && slide.image_mobile_url !== slide.image_url) {
+                            const mobileImg = new Image();
+                            mobileImg.src = slide.image_mobile_url;
+                        }
                     });
 
                     const renderDots = () => {
@@ -172,6 +176,8 @@
                             const hasButton = Boolean(slide.button_text && String(slide.button_text).trim() && slide.button_url);
 
                             if (elements.background) {
+                                const mobileUrl = slide.image_mobile_url || slide.image_url;
+                                elements.background.srcset = `${mobileUrl} 600w, ${slide.image_url} 1250w`;
                                 elements.background.src = slide.image_url;
                                 elements.background.alt = slide.image_alt || slide.title || 'Hero Banner';
 

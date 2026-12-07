@@ -2,7 +2,10 @@
 
 @php
     $siteName = config('app.name', 'Granthobazar');
-    $logoUrl = asset('images/logo.png');
+    $hasLogoFile = file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg'));
+    $logoUrl = file_exists(public_path('images/logo.png'))
+        ? asset('images/logo.png')
+        : asset('images/logo.svg');
 @endphp
 
 @section('title')
@@ -44,7 +47,7 @@
 
                 <div class="customer-auth-showcase__content">
                     <a href="{{ url('/') }}" class="customer-auth-brand" style="display: flex; align-items: center; text-decoration: none;" aria-label="{{ $siteName }} home">
-                        @if (file_exists(public_path('images/logo.png')))
+                        @if ($hasLogoFile)
                             <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 46px; width: auto; max-width: 230px; object-fit: contain; display: block;" />
                         @else
                             <div style="width: 38px; height: 38px; border-radius: 9999px; background: linear-gradient(135deg, #C9A84C, #E8C96A); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; color: #12100E; font-weight: 900; font-size: 18px;">
@@ -77,7 +80,13 @@
 
             <div class="customer-auth-panel">
                 <a href="{{ url('/') }}" class="customer-auth-mobile-brand">
-                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 38px; width: auto; max-width: 200px; object-fit: contain; display: block;" />
+                    @if ($hasLogoFile)
+                        <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 38px; width: auto; max-width: 200px; object-fit: contain; display: block;" />
+                    @else
+                        <span style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; color: #FAF5EA;">
+                            Grantho<span style="color: #E8C96A;">bazar</span>
+                        </span>
+                    @endif
                 </a>
 
                 <div class="customer-auth-panel__inner">

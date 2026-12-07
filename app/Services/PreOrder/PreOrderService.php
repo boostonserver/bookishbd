@@ -17,6 +17,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
@@ -50,6 +51,8 @@ final class PreOrderService
 
     private function storefrontQuery(): Builder
     {
+        $this->releaseExpiredThrottled();
+
         $query = Product::query()
             ->published()
             ->with([
@@ -99,11 +102,129 @@ final class PreOrderService
             ? $product->preOrderConfiguration
             : $product->preOrderConfiguration()->first();
 
-        // "Ended" is the explicit admin switch back to normal product sales.
-        // Every other pre-order state remains classified as pre-order so a
-        // paused/draft/cancelled campaign can never silently fall through to
-        // the regular-stock checkout path.
-        return $configuration !== null && $configuration->status !== PreOrderStatus::Ended;
+        if ($configuration === null || $configuration->status === PreOrderStatus::Ended) {
+            return false;
+        }
+
+        if ($configuration->shouldAutoConvertToRegular()) {
+            $this->convertConfigurationToRegular($configuration);
+            $product->setRelation('preOrderConfiguration', $configuration);
+
+            return false;
+        }
+
+        // "Ended" is the explicit switch back to normal product sales.
+        // Every other non-expired pre-order state (draft/paused/cancelled)
+        // remains classified as pre-order so it never silently falls through.
+        return true;
+    }
+
+    public function releaseExpiredThrottled(): void
+    {
+        if (! Cache::add('preorder:auto_release_tick', 1, now()->addMinutes(2))) {
+            return;
+        }
+
+        $this->releaseExpired();
+    }
+
+    public function releaseExpired(): int
+    {
+        $now = now();
+
+        $expired = PreOrderConfiguration::query()
+            ->where('auto_convert_to_regular', true)
+            ->where(function (Builder $query) use ($now): void {
+                $query->where('status', PreOrderStatus::Released->value)
+                    ->orWhere(function (Builder $windowQuery) use ($now): void {
+                        $windowQuery->whereIn('status', [
+                            PreOrderStatus::Scheduled->value,
+                            PreOrderStatus::Active->value,
+                            PreOrderStatus::Delayed->value,
+                            PreOrderStatus::Ready->value,
+                        ])
+                        ->where(function (Builder $datePresence): void {
+                            $datePresence->whereNotNull('ends_at')
+                                ->orWhereNotNull('expected_release_at');
+                        })
+                        ->where(function (Builder $endsQuery) use ($now): void {
+                            $endsQuery->whereNull('ends_at')
+                                ->orWhere('ends_at', '<=', $now);
+                        })
+                        ->where(function (Builder $releaseQuery) use ($now): void {
+                            $releaseQuery->whereNull('expected_release_at')
+                                ->orWhere('expected_release_at', '<=', $now);
+                        });
+                    });
+            })
+            ->get();
+
+        if ($expired->isEmpty()) {
+            return 0;
+        }
+
+        $converted = 0;
+
+        DB::transaction(function () use ($expired, &$converted): void {
+            foreach ($expired as $configuration) {
+                $locked = PreOrderConfiguration::query()
+                    ->lockForUpdate()
+                    ->find($configuration->getKey());
+
+                if ($locked === null || ! $locked->shouldAutoConvertToRegular()) {
+                    continue;
+                }
+
+                $locked->forceFill([
+                    'status' => PreOrderStatus::Ended,
+                    'version' => $locked->version + 1,
+                ])->save();
+
+                $converted++;
+            }
+        }, attempts: 3);
+
+        if ($converted > 0) {
+            $this->invalidateCatalogCaches();
+        }
+
+        return $converted;
+    }
+
+    private function convertConfigurationToRegular(PreOrderConfiguration $configuration): void
+    {
+        $updated = DB::transaction(function () use ($configuration): ?PreOrderConfiguration {
+            $locked = PreOrderConfiguration::query()
+                ->lockForUpdate()
+                ->find($configuration->getKey());
+
+            if ($locked === null || ! $locked->shouldAutoConvertToRegular()) {
+                return $locked;
+            }
+
+            $locked->forceFill([
+                'status' => PreOrderStatus::Ended,
+                'version' => $locked->version + 1,
+            ])->save();
+
+            return $locked;
+        }, attempts: 3);
+
+        if ($updated !== null) {
+            $configuration->forceFill($updated->getAttributes());
+            $configuration->syncOriginal();
+            $this->invalidateCatalogCaches();
+        }
+    }
+
+    private function invalidateCatalogCaches(): void
+    {
+        Cache::increment(config('catalog.cache_version_key', 'catalog:products:version'));
+        Cache::increment('catalog:version');
+        Cache::forget('storefront:homepage:catalog:v4');
+        Cache::forget('storefront:homepage:catalog:v5');
+        Cache::forget('storefront:catalog:latest_product_ids:10');
+        Cache::forget('storefront:catalog:latest_product_ids:12');
     }
 
     public function acceptsOrders(PreOrderConfiguration $configuration): bool
@@ -362,7 +483,14 @@ final class PreOrderService
             'cancellation_until',
             'cancellation_fee_percentage',
             'customer_message',
+            'auto_convert_to_regular',
         ]);
+
+        if (! array_key_exists('auto_convert_to_regular', $attributes)) {
+            $attributes['auto_convert_to_regular'] = true;
+        } else {
+            $attributes['auto_convert_to_regular'] = (bool) $attributes['auto_convert_to_regular'];
+        }
 
         foreach ([
             'starts_at', 'ends_at', 'expected_release_at', 'maximum_quantity',

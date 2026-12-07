@@ -517,22 +517,38 @@
                             <p class="bb-preorder-msg">
                                 @if(filled($preOrder->customer_message))
                                     {!! nl2br(e($preOrder->customer_message)) !!}
-                                @elseif(filled(setting('pre_order_default_message')))
-                                    @php
-                                        $globalPreOrderMsg = (string) setting('pre_order_default_message');
-                                        if (str_contains($globalPreOrderMsg, '{delivery_charge}') && $preOrder->required_delivery_charge !== null) {
-                                            $globalPreOrderMsg = str_replace('{delivery_charge}', $currencyPrefix . number_format((float) $preOrder->required_delivery_charge, 0), $globalPreOrderMsg);
-                                        }
-                                    @endphp
-                                    {!! nl2br(e($globalPreOrderMsg)) !!}
                                 @else
-                                    এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। 
-                                    @if($preOrder->required_delivery_charge !== null && (float)$preOrder->required_delivery_charge > 0)
-                                        অগ্রিম শুধুমাত্র ডেলিভারি চার্জ ({{ $currencyPrefix }}{{ number_format((float) $preOrder->required_delivery_charge, 0) }}) প্রদান করে বুকিং করতে পারবেন।
+                                    @php
+                                        $paymentRule = $preOrder->payment_rule;
+                                        $fixedAdvanceVal = $preOrder->fixed_advance_amount !== null && $preOrder->fixed_advance_amount !== ''
+                                            ? (float) $preOrder->fixed_advance_amount
+                                            : (float) setting('preorder_default_advance_fixed', 0);
+                                        $percentAdvanceVal = $preOrder->advance_percentage !== null && $preOrder->advance_percentage !== ''
+                                            ? (float) $preOrder->advance_percentage
+                                            : (float) setting('preorder_default_advance_percentage', 0);
+                                        $deliveryChargeVal = $preOrder->required_delivery_charge !== null && $preOrder->required_delivery_charge !== ''
+                                            ? (float) $preOrder->required_delivery_charge
+                                            : (float) setting('preorder_default_delivery_charge', 0);
+                                        $globalPreOrderMsg = (string) setting('pre_order_default_message', '');
+                                    @endphp
+                                    @if($paymentRule === \App\Enums\PreOrderPaymentRule::FixedAdvance && $fixedAdvanceVal > 0)
+                                        এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। বুকিং নিশ্চিত করতে <strong>{{ $currencyPrefix }}{{ number_format($fixedAdvanceVal, 0) }}</strong> অগ্রিম প্রদান করতে হবে। বাকি টাকা বই হাতে পাওয়ার পর ক্যাশ অন ডেলিভারিতে পরিশোধযোগ্য।
+                                    @elseif($paymentRule === \App\Enums\PreOrderPaymentRule::Percentage && $percentAdvanceVal > 0)
+                                        এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। বুকিং নিশ্চিত করতে মোট মূল্যের <strong>{{ rtrim(rtrim(number_format($percentAdvanceVal, 2), '0'), '.') }}%</strong> অগ্রিম প্রদান করতে হবে। বাকি টাকা বই হাতে পাওয়ার পর পরিশোধযোগ্য।
+                                    @elseif($paymentRule === \App\Enums\PreOrderPaymentRule::Full)
+                                        এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। প্রি-অর্ডার বুকিং নিশ্চিত করতে সম্পূর্ণ মূল্য অগ্রিম অনলাইন পেমেন্টের মাধ্যমে পরিশোধ করতে হবে।
+                                    @elseif($deliveryChargeVal > 0)
+                                        এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। অগ্রিম শুধুমাত্র ডেলিভারি চার্জ (<strong>{{ $currencyPrefix }}{{ number_format($deliveryChargeVal, 0) }}</strong>) প্রদান করে বুকিং করতে পারবেন। বাকি টাকা বই হাতে পাওয়ার পর ক্যাশ অন ডেলিভারিতে পরিশোধযোগ্য।
+                                    @elseif(filled($globalPreOrderMsg))
+                                        @php
+                                            if (str_contains($globalPreOrderMsg, '{delivery_charge}')) {
+                                                $globalPreOrderMsg = str_replace('{delivery_charge}', $currencyPrefix . number_format($deliveryChargeVal, 0), $globalPreOrderMsg);
+                                            }
+                                        @endphp
+                                        {!! nl2br(e($globalPreOrderMsg)) !!}
                                     @else
-                                        কোন অগ্রিম পেমেন্ট ছাড়াই সরাসরি বুকিং করতে পারবেন।
+                                        এই বইটি বর্তমানে প্রি-অর্ডারে রয়েছে। কোন অগ্রিম পেমেন্ট ছাড়াই সরাসরি বুকিং করতে পারবেন। বাকি টাকা বই হাতে পাওয়ার পর ক্যাশ অন ডেলিভারিতে পরিশোধযোগ্য।
                                     @endif
-                                    বাকি টাকা বই হাতে পাওয়ার পর ক্যাশ অন ডেলিভারিতে পরিশোধযোগ্য।
                                 @endif
                             </p>
                         </div>

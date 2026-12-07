@@ -217,8 +217,11 @@ class Product extends Model
             ? $this->preOrderConfiguration
             : $this->preOrderConfiguration()->first();
 
-        return $configuration !== null
-            && $configuration->status !== PreOrderStatus::Ended;
+        if ($configuration === null || $configuration->status === PreOrderStatus::Ended) {
+            return false;
+        }
+
+        return ! $configuration->shouldAutoConvertToRegular();
     }
 
     public function getSamplePdfUrlAttribute(): ?string

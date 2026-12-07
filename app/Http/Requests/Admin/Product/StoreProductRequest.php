@@ -35,6 +35,9 @@ class StoreProductRequest extends FormRequest
             'pre_order' => array_merge((array) $this->input('pre_order', []), [
                 'enabled' => $preOrderEnabled,
                 'allow_customer_cancellation' => $this->boolean('pre_order.allow_customer_cancellation'),
+                'auto_convert_to_regular' => $this->has('pre_order.auto_convert_to_regular')
+                    ? $this->boolean('pre_order.auto_convert_to_regular')
+                    : true,
             ]),
             'category_ids' => array_values(array_filter(
                 (array) $this->input('category_ids', []),
@@ -99,6 +102,7 @@ class StoreProductRequest extends FormRequest
             'pre_order.cancellation_until' => ['nullable', 'date'],
             'pre_order.cancellation_fee_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'pre_order.customer_message' => ['nullable', 'string', 'max:2000'],
+            'pre_order.auto_convert_to_regular' => ['required', 'boolean'],
             'category_ids' => ['required', 'array', 'min:1', 'max:20'],
             'category_ids.*' => [
                 'required',

@@ -18,9 +18,9 @@
   - Git Live Remote: `ssh://bookishb2@91.99.106.230/var/www/cf62b7dc-a6a4-4af0-ad84-14c13eca43de/bookishbd.git`
   - GitHub Remote: `https://github.com/boostonserver/bookishbd.git`
   - **Admin Login**:
-    - URL: `https://bookishbd.joypurhost.dev/admin/login`
+    - URL: `https://bookishbd.joypurhost.dev/admin/` (`https://bookishbd.joypurhost.dev/admin/login`)
     - Email: `admin@admin.com`
-    - Password: `[REDACTED_PASSWORD_1]`
+    - Password: `12345678`
   - **Customer / User Login**:
     - URL: `https://bookishbd.joypurhost.dev/customer/login`
     - Email / Phone: `boostonserver.com@gmail.com`
@@ -2334,3 +2334,8 @@
     - Fixed fatal static call `SettingService::clearCache()` -> `app(SettingService::class)->clearCache()` in `database/migrations/2026_12_07_123000_add_payment_gateway_settings.php` (lines 241 & 254) so live migration, Vite build, and cache clear pass cleanly.
   - **Project Rules Synchronization (`PROJECT_RULES.md`, `AGENTS.md`) (2026-12-07)**:
     - Added 4-step Multimodal Visual-First UI Redesign Protocol (Playwright pre/post `1920x1080`/`1440px`, `768px`, `375px` screenshot + `read_file` inspection), Strict Live Safety / 0-Bug / Permission First / Short Banglish rules, and Laravel 11/12 security standards while preserving BookishBD's 100% Luxury Light (Cream, Gold `#C9A84C`, White) palette.
+  - **Pre-Order Auto-Conversion to Regular Sales, Card Sync & Notice Fix (2026-12-07)**:
+    - **Root Cause Fixed**: Expired/released pre-order configurations remained in `active` status (`PreOrderService::isPreOrder()` only checked `status !== Ended`), causing `acceptsOrders()` to return `false` (`maximumPurchasable() = 0`) and locking customers out with *"এই প্রি-অর্ডারটি বর্তমানে অর্ডার গ্রহণ করছে না অথবা বরাদ্দ শেষ হয়েছে"* instead of converting to regular sales.
+    - **Database & Model**: Added `auto_convert_to_regular` boolean (default `true`) via `database/migrations/2026_12_07_181500_add_auto_convert_to_pre_order_configurations_table.php`; implemented `PreOrderConfiguration::shouldAutoConvertToRegular()` (respecting `Draft`/`Paused`/`Cancelled`) and updated `Product::getIsPreOrderAttribute()`.
+    - **Auto-Transition Engine**: Added `PreOrderService::releaseExpired()`, `releaseExpiredThrottled()`, real-time lazy conversion in `PreOrderService::isPreOrder()`, `app/Console/Commands/ReleaseExpiredPreOrdersCommand.php` (`preorder:release-expired`), and 15-minute schedule in `routes/console.php`, with automatic catalog/homepage cache invalidation (`IndexController`, `PreOrderService`).
+    - **Admin & Storefront Sync**: Added `auto_convert_to_regular` toggle in `Modules/Admin/resources/views/products/partials/form.blade.php` & requests; added `Pre-Order` tab, filter & badge in `Admin\ProductController`, `IndexProductRequest`, `ProductRepository`, `products/index.blade.php`; removed duplicate `⚡` icon in `orders/index.blade.php`; eager-loaded `preOrderConfiguration` across `ProductRepository` storefront queries; updated `themes/default/components/_product-card.blade.php` & `products/partials/_product-card.blade.php` to show `প্রি-অর্ডার` badge/CTA while active and switch to `ব্যাগে নিন` upon release/expiry; fixed misleading advance-payment fallback text in `themes/default/products/show.blade.php` for `FixedAdvance`/`Percentage`/`Full` rules.

@@ -21,6 +21,8 @@ class ProductController extends Controller
     {
         $this->authorize('viewAny', Product::class);
 
+        app(\App\Services\PreOrder\PreOrderService::class)->releaseExpiredThrottled();
+
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 20);
         $filters = [
@@ -30,6 +32,7 @@ class ProductController extends Controller
             'stock' => $validated['stock'] ?? null,
             'category_id' => $validated['category_id'] ?? null,
             'featured' => $validated['featured'] ?? null,
+            'pre_order' => $validated['pre_order'] ?? null,
             'sort' => $validated['sort'] ?? 'newest',
         ];
 
@@ -47,6 +50,12 @@ class ProductController extends Controller
                 COUNT(CASE WHEN track_inventory = 1 AND stock_quantity > 0 AND stock_quantity <= low_stock_threshold THEN 1 END) as low_stock
             ")
             ->first();
+
+        $metrics['preorder'] = (int) \Illuminate\Support\Facades\DB::table('pre_order_configurations')
+            ->join('products', 'products.id', '=', 'pre_order_configurations.product_id')
+            ->whereNull('products.deleted_at')
+            ->where('pre_order_configurations.status', '!=', \App\Enums\PreOrderStatus::Ended->value)
+            ->count();
 
         return view('admin::products.index', [
             'products' => $this->productService->paginate($filters, $perPage),

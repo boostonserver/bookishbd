@@ -122,8 +122,9 @@
 
     {{-- WordPress-Style Status Tabs with Live Counts --}}
     <ul class="subsubsub wp-status-tabs mb-3">
-        <li class="all"><a href="{{ route('admin.products.index') }}" @class(['current' => empty($filters['status']) && empty($filters['stock']) && empty($filters['featured'])])>All (সকল বই) <span class="count">({{ number_format($metrics['total'] ?? 0) }})</span></a> |</li>
+        <li class="all"><a href="{{ route('admin.products.index') }}" @class(['current' => empty($filters['status']) && empty($filters['stock']) && empty($filters['featured']) && empty($filters['pre_order'])])>All (সকল বই) <span class="count">({{ number_format($metrics['total'] ?? 0) }})</span></a> |</li>
         <li class="featured"><a href="{{ route('admin.products.index', ['featured' => '1']) }}" @class(['current' => ($filters['featured'] ?? null) === '1'])><i class="fas fa-star text-warning mr-1"></i>Featured (ফিচার্ড বই) <span class="count">({{ number_format($metrics['featured'] ?? 0) }})</span></a> |</li>
+        <li class="preorder"><a href="{{ route('admin.products.index', ['pre_order' => 'active']) }}" @class(['current' => ($filters['pre_order'] ?? null) === 'active'])><i class="fas fa-bolt text-warning mr-1"></i>Pre-Order (প্রি-অর্ডার) <span class="count">({{ number_format($metrics['preorder'] ?? 0) }})</span></a> |</li>
         <li class="active"><a href="{{ route('admin.products.index', ['status' => 'active']) }}" @class(['current' => ($filters['status'] ?? null) === 'active'])>Active (সক্রিয়) <span class="count">({{ number_format($metrics['active'] ?? 0) }})</span></a> |</li>
         <li class="draft"><a href="{{ route('admin.products.index', ['status' => 'draft']) }}" @class(['current' => ($filters['status'] ?? null) === 'draft'])>Drafts (খসড়া) <span class="count">({{ number_format($metrics['draft'] ?? 0) }})</span></a> |</li>
         <li class="inactive"><a href="{{ route('admin.products.index', ['status' => 'inactive']) }}" @class(['current' => ($filters['status'] ?? null) === 'inactive'])>Inactive (নিষ্ক্রিয়) <span class="count">({{ number_format($metrics['inactive'] ?? 0) }})</span></a> |</li>
@@ -303,6 +304,9 @@
                                             <div>
                                                 <strong>{{ $product->name }}</strong>
                                                 <span class="badge badge-warning ml-1 js-featured-badge {{ $product->is_featured ? '' : 'd-none' }}">Featured</span>
+                                                @if($product->is_pre_order)
+                                                    <span class="badge badge-dark ml-1"><i class="fas fa-bolt text-warning mr-1"></i>Pre-Order</span>
+                                                @endif
                                                 <div class="small text-muted">
                                                     {{ $product->type->label() }} · {{ $product->slug }}
                                                 </div>

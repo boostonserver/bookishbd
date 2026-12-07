@@ -441,6 +441,13 @@
                         <label class="custom-control-label" for="pre_order_allow_cancellation">Allow Customer Cancellation (গ্রাহককে অর্ডার বাতিলের সুযোগ দিন)</label>
                     </div>
 
+                    <div class="custom-control custom-switch mb-3">
+                        <input type="hidden" name="pre_order[auto_convert_to_regular]" value="0">
+                        <input id="pre_order_auto_convert" type="checkbox" name="pre_order[auto_convert_to_regular]" value="1"
+                            class="custom-control-input" @checked((bool) old('pre_order.auto_convert_to_regular', $preOrder?->auto_convert_to_regular ?? true))>
+                        <label class="custom-control-label font-weight-bold" for="pre_order_auto_convert">Auto-Switch to Regular Order (প্রি-অর্ডার শেষ বা প্রকাশের তারিখ পেরোলে অটোমেটিক সাধারণ অর্ডারে চলে যাবে)</label>
+                    </div>
+
                     <div class="form-group mb-0">
                         <label>Customer Notice / Note (গ্রাহকদের জন্য প্রি-অর্ডার বার্তা)</label>
                         <textarea name="pre_order[customer_message]" rows="3" maxlength="2000"

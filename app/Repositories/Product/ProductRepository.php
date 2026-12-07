@@ -38,6 +38,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->withCount('categories')
             ->with([
                 'primaryImage:id,product_id,disk,path,alt_text,is_primary,sort_order',
+                'preOrderConfiguration',
             ]);
 
         $this->applyFilters($query, $filters);
@@ -226,6 +227,20 @@ class ProductRepository implements ProductRepositoryInterface
             ->when(
                 isset($filters['featured']) && $filters['featured'] !== '' && $filters['featured'] !== null,
                 fn(Builder $query): Builder => $query->where('is_featured', (bool) $filters['featured'])
+            )
+            ->when(
+                ($filters['pre_order'] ?? null) === 'active',
+                fn(Builder $query): Builder => $query->whereHas(
+                    'preOrderConfiguration',
+                    fn(Builder $q): Builder => $q->where('status', '!=', \App\Enums\PreOrderStatus::Ended->value)
+                )
+            )
+            ->when(
+                ($filters['pre_order'] ?? null) === 'ended',
+                fn(Builder $query): Builder => $query->whereHas(
+                    'preOrderConfiguration',
+                    fn(Builder $q): Builder => $q->where('status', \App\Enums\PreOrderStatus::Ended->value)
+                )
             );
 
         match ($filters['stock'] ?? null) {
@@ -284,6 +299,7 @@ class ProductRepository implements ProductRepositoryInterface
                 'authors:id,name,name_bn,slug',
                 'translators:id,name,name_bn,slug',
                 'editors:id,name,name_bn,slug',
+                'preOrderConfiguration',
             ])
             ->whereIn('id', $ids)
             ->get()
@@ -419,6 +435,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->with([
                 'primaryImage:id,product_id,disk,path,alt_text,is_primary,sort_order',
                 'categories:id,name,slug',
+                'preOrderConfiguration',
             ]);
 
         $this->applyStorefrontFilters($query, $filters);
@@ -632,6 +649,7 @@ class ProductRepository implements ProductRepositoryInterface
                     ->where('categories.is_active', true)
                     ->orderBy('categories.sort_order')
                     ->orderBy('categories.name'),
+                'preOrderConfiguration',
             ])
             ->orderByDesc('is_featured')
             ->orderByDesc('published_at')
@@ -646,6 +664,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->with([
                 'images',
                 'metrics',
+                'preOrderConfiguration',
             ])
             ->where('status', ProductStatus::Active)
             ->whereHas('metrics')
@@ -685,6 +704,7 @@ class ProductRepository implements ProductRepositoryInterface
                         ->with([
                             'primaryImage:id,product_id,disk,path,alt_text,is_primary,sort_order',
                             'metrics',
+                            'preOrderConfiguration',
                         ])
                         ->join(
                             'product_metrics',

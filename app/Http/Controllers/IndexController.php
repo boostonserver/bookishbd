@@ -33,7 +33,9 @@ final class IndexController extends Controller
 
     public function __invoke(Request $request): View
     {
-        $version = (int) Cache::get('catalog:version', 22);
+        $this->preOrderService->releaseExpiredThrottled();
+
+        $version = (int) Cache::get('catalog:version', 23);
         $cacheKey = "storefront:homepage:catalog_html:v{$version}";
 
         $sliders = $this->sliderService->active();

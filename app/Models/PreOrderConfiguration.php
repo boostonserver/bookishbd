@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PreOrderPaymentRule;
 use App\Enums\PreOrderStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +30,7 @@ final class PreOrderConfiguration extends Model
         'cancellation_until',
         'cancellation_fee_percentage',
         'customer_message',
+        'auto_convert_to_regular',
         'version',
     ];
 
@@ -49,8 +51,46 @@ final class PreOrderConfiguration extends Model
             'allow_customer_cancellation' => 'boolean',
             'cancellation_until' => 'immutable_datetime',
             'cancellation_fee_percentage' => 'decimal:2',
+            'auto_convert_to_regular' => 'boolean',
             'version' => 'integer',
         ];
+    }
+
+    public function shouldAutoConvertToRegular(?CarbonInterface $at = null): bool
+    {
+        if (! (bool) ($this->auto_convert_to_regular ?? true)) {
+            return false;
+        }
+
+        if (! in_array($this->status, [
+            PreOrderStatus::Scheduled,
+            PreOrderStatus::Active,
+            PreOrderStatus::Delayed,
+            PreOrderStatus::Ready,
+            PreOrderStatus::Released,
+        ], true)) {
+            return false;
+        }
+
+        if ($this->status === PreOrderStatus::Released) {
+            return true;
+        }
+
+        $at ??= now();
+
+        if ($this->ends_at === null && $this->expected_release_at === null) {
+            return false;
+        }
+
+        if ($this->ends_at !== null && $this->ends_at->isAfter($at)) {
+            return false;
+        }
+
+        if ($this->expected_release_at !== null && $this->expected_release_at->isAfter($at)) {
+            return false;
+        }
+
+        return true;
     }
 
     public function product(): BelongsTo

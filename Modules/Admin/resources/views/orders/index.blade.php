@@ -114,7 +114,7 @@
             <i class="fas fa-box mr-1"></i> সাধারণ ও কম্বো অর্ডার ({{ ($statusCounts['all'] ?? 0) - ($statusCounts['preorder'] ?? 0) }})
         </a>
         <a href="{{ route('admin.orders.index', ['order_kind' => 'preorder']) }}" class="btn btn-sm {{ ($filters['order_kind'] ?? null) === 'preorder' ? 'btn-warning text-dark font-weight-bold' : 'btn-outline-warning text-dark' }} shadow-none font-weight-bold">
-            <i class="fas fa-bolt mr-1"></i> ⚡ প্রি-অর্ডার ব্যবস্থাপনা ({{ $statusCounts['preorder'] ?? 0 }})
+            <i class="fas fa-bolt mr-1"></i> প্রি-অর্ডার ব্যবস্থাপনা ({{ $statusCounts['preorder'] ?? 0 }})
         </a>
         <a href="{{ route('admin.orders.index', ['payment_status' => 'pending_verification']) }}" class="btn btn-sm {{ ($filters['payment_status'] ?? null) === 'pending_verification' ? 'btn-danger text-white font-weight-bold' : 'btn-outline-danger' }} shadow-none font-weight-bold">
             <i class="fas fa-receipt mr-1"></i> ম্যানুয়াল পেমেন্ট যাচাই ({{ $statusCounts['pending_verification'] ?? 0 }})

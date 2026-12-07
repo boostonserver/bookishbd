@@ -1,7 +1,7 @@
 @php
     if (is_string($product) && filled($product)) {
         $product = \App\Models\Product::query()
-            ->with(['primaryImage', 'categories:id,name,slug', 'authors:id,name,name_bn,slug', 'translators:id,name,name_bn,slug', 'editors:id,name,name_bn,slug'])
+            ->with(['primaryImage', 'categories:id,name,slug', 'authors:id,name,name_bn,slug', 'translators:id,name,name_bn,slug', 'editors:id,name,name_bn,slug', 'preOrderConfiguration'])
             ->where('slug', $product)
             ->orWhere('id', $product)
             ->first();
@@ -18,9 +18,14 @@
     $cardImageUrl = $rawPath
         ? image_thumb($rawPath, 320, 426, 78, 'webp')
         : asset('images/fallback-book.webp');
-    $cardInStock = ! $product->track_inventory
-        || $product->stock_quantity > 0
-        || $product->allow_backorder;
+    $cardIsPreOrder = (bool) $product->is_pre_order;
+    $cardPreOrderConfig = $cardIsPreOrder ? $product->preOrderConfiguration : null;
+    $cardPreOrderAccepting = $cardIsPreOrder
+        && $cardPreOrderConfig !== null
+        && app(\App\Services\PreOrder\PreOrderService::class)->acceptsOrders($cardPreOrderConfig);
+    $cardInStock = $cardIsPreOrder
+        ? $cardPreOrderAccepting
+        : (! $product->track_inventory || $product->stock_quantity > 0 || $product->allow_backorder);
     $cardCurrency = strtoupper((string) $product->currency);
     $cardPrefix = $cardCurrency === 'BDT' ? '৳ ' : $cardCurrency.' ';
     $hasOfferQuote = $quote instanceof \App\DTO\Offer\ProductOfferQuote && $quote->hasDiscount();
@@ -63,7 +68,12 @@
         </button>
 
         <!-- Badges -->
-        @if (! $cardInStock)
+        @if ($cardIsPreOrder)
+            <span class="bb-badge-preorder inline-flex items-center gap-1">
+                <svg class="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>প্রি-অর্ডার</span>
+            </span>
+        @elseif (! $cardInStock)
             <span class="bb-book-badge" style="background: #4B5563; border-color: #6B7280; color: #FFFFFF;">স্টক শেষ</span>
         @elseif ($hasOfferQuote)
             @php
@@ -92,10 +102,10 @@
         @endif
 
         <!-- Order Overlay on Hover -->
-        <a href="{{ route('products.show', $product->slug) }}" class="bb-book-quick-look" title="অর্ডার করুন">
+        <a href="{{ route('products.show', $product->slug) }}" class="bb-book-quick-look" title="{{ $cardIsPreOrder ? 'প্রি-অর্ডার করুন' : 'অর্ডার করুন' }}">
             <span class="bb-book-quick-look-btn">
                 <svg class="h-3.5 w-3.5 text-current inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>অর্ডার করুন</span>
+                <span>{{ $cardIsPreOrder ? 'প্রি-অর্ডার করুন' : 'অর্ডার করুন' }}</span>
             </span>
         </a>
     </div>
@@ -155,7 +165,14 @@
                 @endif
             </div>
 
-            @if ($cardInStock)
+            @if ($cardIsPreOrder)
+                <a href="{{ route('products.show', $product->slug) }}"
+                   class="bb-preorder-btn-card"
+                   title="{{ $cardPreOrderAccepting ? 'প্রি-অর্ডার করুন' : 'বিস্তারিত দেখুন' }}">
+                    <span>{{ $cardPreOrderAccepting ? 'প্রি-অর্ডার' : 'প্রি-অর্ডার বন্ধ' }}</span>
+                    <span style="font-size: 10px;">→</span>
+                </a>
+            @elseif ($cardInStock)
                 <button type="button"
                         data-cart-add="{{ $product->id }}"
                         data-cart-quantity="1"

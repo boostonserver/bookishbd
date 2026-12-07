@@ -6,9 +6,7 @@
         ?? ($cardImage?->path
             ? \Illuminate\Support\Facades\Storage::disk($cardImage->disk ?? config('catalog.media_disk', 'public'))->url($cardImage->path)
             : asset('images/fallback-book.webp'));
-    $cardPreOrder = $product->relationLoaded('preOrderConfiguration')
-        && $product->preOrderConfiguration !== null
-        && $product->preOrderConfiguration->status !== \App\Enums\PreOrderStatus::Ended;
+    $cardPreOrder = (bool) $product->is_pre_order;
     $cardInStock = $cardPreOrder
         || ! $product->track_inventory
         || $product->stock_quantity > 0

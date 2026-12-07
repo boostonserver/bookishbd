@@ -31,6 +31,7 @@ class IndexProductRequest extends FormRequest
                 Rule::in(['newest', 'oldest', 'name_asc', 'name_desc', 'price_asc', 'price_desc']),
             ],
             'featured' => ['nullable', 'string', 'in:0,1'],
+            'pre_order' => ['nullable', Rule::in(['active', 'ended'])],
             'per_page' => ['nullable', 'integer', Rule::in([20, 50, 100])],
         ];
     }

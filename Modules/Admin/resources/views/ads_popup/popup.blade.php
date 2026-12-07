@@ -141,7 +141,7 @@
                                 </select>
                             </div>
 
-                            <div class="col-12 form-group mb-0">
+                            <div class="col-12 form-group mb-3">
                                 <label for="popup_target_page" class="font-weight-bold text-dark">
                                     Page Targeting (কোন পেজে পপআপটি দেখাবে)
                                 </label>
@@ -149,6 +149,17 @@
                                     @php $target = $popupSettings['popup_target_page'] ?? 'homepage'; @endphp
                                     <option value="homepage" {{ $target === 'homepage' ? 'selected' : '' }}>Only on Homepage (শুধুমাত্র হোমপেজে)</option>
                                     <option value="all" {{ $target === 'all' ? 'selected' : '' }}>All Storefront Pages (সকল পেজে)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 form-group mb-0">
+                                <label for="popup_logged_in_fallback" class="font-weight-bold text-dark">
+                                    Logged-In Customer Behavior (লগ-ইন করা কাস্টমারদের আলাদা ব্যানার না থাকলে কী হবে)
+                                </label>
+                                <select name="popup_logged_in_fallback" id="popup_logged_in_fallback" class="form-control">
+                                    @php $loggedInFallback = $popupSettings['popup_logged_in_fallback'] ?? 'fallback_guest'; @endphp
+                                    <option value="fallback_guest" {{ $loggedInFallback === 'fallback_guest' ? 'selected' : '' }}>Show Guest Banner as Fallback (লগ-ইন ব্যানার না থাকলে সাধারণ ব্যানার দেখাবে)</option>
+                                    <option value="hide_when_empty" {{ $loggedInFallback === 'hide_when_empty' ? 'selected' : '' }}>Hide Popup for Logged-In Customers (লগ-ইন ব্যানার না থাকলে কোনো পপআপ দেখাবে না)</option>
                                 </select>
                             </div>
                         </div>
@@ -161,7 +172,7 @@
                 <div class="card shadow-sm border mb-4" style="border-radius: 8px;">
                     <div class="card-header bg-light py-3">
                         <h5 class="card-title font-weight-bold text-dark mb-0">
-                            <i class="fas fa-image mr-2 text-info"></i>Popup Banner Graphic (রকমারি স্টাইল ব্যানার)
+                            <i class="fas fa-user-clock mr-2 text-info"></i>Guest / Not Logged-In Banner (যারা লগ-ইন করেননি)
                         </h5>
                     </div>
                     <div class="card-body p-4 text-center">
@@ -199,6 +210,79 @@
                         <small class="form-text text-muted text-left">
                             📐 <strong>প্রস্তাবিত সাইজ:</strong> 600x600px (1:1 স্কয়ার) বা 600x700px (WebP/PNG/JPG - সর্বোচ্চ 3MB)।
                         </small>
+                    </div>
+                </div>
+
+                {{-- Logged-In Customer Banner Upload & Preview --}}
+                <div class="card shadow-sm border mb-4" style="border-radius: 8px;">
+                    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title font-weight-bold text-dark mb-0">
+                            <i class="fas fa-user-check mr-2 text-success"></i>Logged-In Customer Banner (যারা লগ-ইন করেছেন)
+                        </h5>
+                        @if (!empty($loggedInPopupImageUrl))
+                            <button type="button" class="btn btn-xs btn-outline-danger font-weight-bold" onclick="removeLoggedInBanner();">
+                                <i class="fas fa-trash-alt mr-1"></i> Remove
+                            </button>
+                        @endif
+                    </div>
+                    <div class="card-body p-4">
+                        <input type="hidden" name="popup_logged_in_image_path" id="popup_logged_in_image_path" value="{{ $popupSettings['popup_logged_in_image'] ?? '' }}">
+
+                        <div class="form-group mb-3">
+                            <label for="popup_logged_in_title" class="font-weight-bold text-dark small">
+                                Logged-In Popup Title (ঐচ্ছিক)
+                            </label>
+                            <input type="text" name="popup_logged_in_title" id="popup_logged_in_title"
+                                   class="form-control form-control-sm"
+                                   value="{{ old('popup_logged_in_title', $popupSettings['popup_logged_in_title'] ?? '') }}"
+                                   placeholder="সদস্যদের জন্য বিশেষ ছাড় (খালি রাখলে মূল টাইটেল ব্যবহার হবে)">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="popup_logged_in_link" class="font-weight-bold text-dark small">
+                                Logged-In Click URL (ঐচ্ছিক)
+                            </label>
+                            <input type="text" name="popup_logged_in_link" id="popup_logged_in_link"
+                                   class="form-control form-control-sm"
+                                   value="{{ old('popup_logged_in_link', $popupSettings['popup_logged_in_link'] ?? '') }}"
+                                   placeholder="/offers (খালি রাখলে মূল লিংক ব্যবহার হবে)">
+                        </div>
+
+                        <div class="p-2 mb-3 border rounded bg-light d-flex align-items-center justify-content-center position-relative text-center" style="min-height: 200px; background: #0f172a15 !important;">
+                            @if (!empty($loggedInPopupImageUrl))
+                                <img src="{{ $loggedInPopupImageUrl }}" alt="Logged-In Popup Banner" id="loggedInPopupImagePreview"
+                                     style="max-height: 220px; max-width: 100%; object-fit: contain; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                                <div id="loggedInPopupPlaceholder" class="text-muted p-4 d-none">
+                                    <i class="fas fa-user-check fa-3x mb-2 text-secondary"></i>
+                                    <p class="mb-0 small">লগ-ইন করা ইউজারদের জন্য আলাদা ব্যানার সেট করা নেই।</p>
+                                </div>
+                            @else
+                                <div id="loggedInPopupPlaceholder" class="text-muted p-4">
+                                    <i class="fas fa-user-check fa-3x mb-2 text-secondary"></i>
+                                    <p class="mb-0 small">লগ-ইন করা ইউজারদের জন্য আলাদা ব্যানার সেট করা নেই।</p>
+                                </div>
+                                <img src="" alt="Logged-In Popup Banner" id="loggedInPopupImagePreview" class="d-none"
+                                     style="max-height: 220px; max-width: 100%; object-fit: contain; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                            @endif
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-center mb-3" style="gap: 8px;">
+                            <button type="button" class="btn btn-outline-primary btn-sm font-weight-bold shadow-sm" id="btn-open-logged-in-popup-media-picker">
+                                <i class="fas fa-images mr-1"></i> Browse Media Library
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm font-weight-bold shadow-sm" onclick="openLoggedInTestModal();">
+                                <i class="fas fa-eye mr-1"></i> Preview
+                            </button>
+                        </div>
+
+                        <div class="text-muted small font-weight-bold text-center mb-2">— অথবা কম্পিউটার থেকে আপলোড —</div>
+
+                        <div class="custom-file text-left mb-2">
+                            <input type="file" name="popup_logged_in_image_file" id="popup_logged_in_image_file"
+                                   class="custom-file-input" accept="image/png,image/jpeg,image/webp"
+                                   onchange="previewLoggedInPopupImage(this);">
+                            <label class="custom-file-label" for="popup_logged_in_image_file">choose logged-in banner (কম্পিউটার থেকে আপলোড)</label>
+                        </div>
                     </div>
                 </div>
 
@@ -269,7 +353,50 @@
                             $('#popupImagePreview').removeClass('d-none').attr('src', imgUrl);
                             $('#testModalImg').attr('src', imgUrl);
                             $('#popup_image_file').val('');
-                            $('.custom-file-label').text('Selected: ' + (selectedItem.file_name || 'Media Image'));
+                            $('label[for="popup_image_file"]').text('Selected: ' + (selectedItem.file_name || 'Media Image'));
+                        }
+                    }
+                });
+            }
+        });
+
+        function previewLoggedInPopupImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#loggedInPopupPlaceholder').addClass('d-none');
+                    $('#loggedInPopupImagePreview').removeClass('d-none').attr('src', e.target.result);
+                    $('#popup_logged_in_image_path').val('');
+                };
+                reader.readAsDataURL(input.files[0]);
+                $(input).next('.custom-file-label').text(input.files[0].name);
+            }
+        }
+
+        function removeLoggedInBanner() {
+            $('#popup_logged_in_image_path').val('');
+            $('#popup_logged_in_image_file').val('');
+            $('#loggedInPopupImagePreview').addClass('d-none').attr('src', '');
+            $('#loggedInPopupPlaceholder').removeClass('d-none');
+            $('label[for="popup_logged_in_image_file"]').text('choose logged-in banner (কম্পিউটার থেকে আপলোড)');
+        }
+
+        // Media Library Picker for Logged-In Customer Popup Banner
+        document.getElementById('btn-open-logged-in-popup-media-picker')?.addEventListener('click', function () {
+            if (window.wpMediaPicker) {
+                window.wpMediaPicker.open({
+                    mode: 'single',
+                    title: 'Select Logged-In Customer Popup Banner',
+                    buttonText: 'Use Selected Banner',
+                    onSelect: function (selectedItem) {
+                        if (selectedItem) {
+                            var imgUrl = selectedItem.url;
+                            var imgPath = selectedItem.path || selectedItem.relative_path || selectedItem.url;
+                            $('#popup_logged_in_image_path').val(imgPath);
+                            $('#loggedInPopupPlaceholder').addClass('d-none');
+                            $('#loggedInPopupImagePreview').removeClass('d-none').attr('src', imgUrl);
+                            $('#popup_logged_in_image_file').val('');
+                            $('label[for="popup_logged_in_image_file"]').text('Selected: ' + (selectedItem.file_name || 'Media Image'));
                         }
                     }
                 });
@@ -279,9 +406,20 @@
         function openTestModal() {
             var imgSrc = $('#popupImagePreview').attr('src');
             if (!imgSrc) {
-                alert('অনুগ্রহ করে আগে একটি ব্যানার ইমেজ আপলোড বা নির্বাচন করুন!');
+                alert('অনুগ্রহ করে আগে একটি Guest ব্যানার ইমেজ আপলোড বা নির্বাচন করুন!');
                 return;
             }
+            $('#testModalImg').attr('src', imgSrc);
+            $('#liveTestModalBackdrop').css('display', 'flex');
+        }
+
+        function openLoggedInTestModal() {
+            var imgSrc = $('#loggedInPopupImagePreview').attr('src');
+            if (!imgSrc) {
+                alert('অনুগ্রহ করে আগে একটি Logged-In ব্যানার ইমেজ আপলোড বা নির্বাচন করুন!');
+                return;
+            }
+            $('#testModalImg').attr('src', imgSrc);
             $('#liveTestModalBackdrop').css('display', 'flex');
         }
 

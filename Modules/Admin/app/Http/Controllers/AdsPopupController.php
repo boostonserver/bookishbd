@@ -51,8 +51,9 @@ class AdsPopupController extends Controller
     {
         $popupSettings = $this->popupService->all();
         $popupImageUrl = $this->popupService->getImageUrl();
+        $loggedInPopupImageUrl = $this->popupService->getLoggedInImageUrl();
 
-        return view('admin::ads_popup.popup', compact('popupSettings', 'popupImageUrl'));
+        return view('admin::ads_popup.popup', compact('popupSettings', 'popupImageUrl', 'loggedInPopupImageUrl'));
     }
 
     /**
@@ -65,15 +66,23 @@ class AdsPopupController extends Controller
             'popup_title' => ['nullable', 'string', 'max:150'],
             'popup_description' => ['nullable', 'string', 'max:500'],
             'popup_link' => ['nullable', 'string', 'max:255'],
+            'popup_logged_in_title' => ['nullable', 'string', 'max:150'],
+            'popup_logged_in_link' => ['nullable', 'string', 'max:255'],
+            'popup_logged_in_fallback' => ['required', 'string', 'in:fallback_guest,hide_when_empty'],
             'popup_open_new_tab' => ['nullable', 'string', 'in:0,1'],
             'popup_delay_seconds' => ['required', 'numeric', 'min:0', 'max:60'],
             'popup_frequency' => ['required', 'string', 'in:always,session,once_daily,once_weekly'],
             'popup_target_page' => ['required', 'string', 'in:homepage,all'],
             'popup_image_path' => ['nullable', 'string', 'max:500'],
+            'popup_logged_in_image_path' => ['nullable', 'string', 'max:500'],
         ];
 
         if ($request->hasFile('popup_image_file') && $request->file('popup_image_file')->isValid()) {
             $rules['popup_image_file'] = ['file', 'image', 'mimes:webp,png,jpeg,jpg,avif', 'max:5120'];
+        }
+
+        if ($request->hasFile('popup_logged_in_image_file') && $request->file('popup_logged_in_image_file')->isValid()) {
+            $rules['popup_logged_in_image_file'] = ['file', 'image', 'mimes:webp,png,jpeg,jpg,avif', 'max:5120'];
         }
 
         $validated = $request->validate($rules);
@@ -83,20 +92,29 @@ class AdsPopupController extends Controller
             'popup_title' => $validated['popup_title'] ?? '',
             'popup_description' => $validated['popup_description'] ?? '',
             'popup_link' => $validated['popup_link'] ?? '/offers',
+            'popup_logged_in_title' => $validated['popup_logged_in_title'] ?? '',
+            'popup_logged_in_link' => $validated['popup_logged_in_link'] ?? '',
+            'popup_logged_in_fallback' => $validated['popup_logged_in_fallback'] ?? 'fallback_guest',
             'popup_open_new_tab' => $request->has('popup_open_new_tab') ? '1' : '0',
             'popup_delay_seconds' => (string) ($validated['popup_delay_seconds'] ?? '2'),
             'popup_frequency' => $validated['popup_frequency'] ?? 'session',
             'popup_target_page' => $validated['popup_target_page'] ?? 'homepage',
             'popup_image_path' => $validated['popup_image_path'] ?? null,
+            'popup_logged_in_image_path' => $validated['popup_logged_in_image_path'] ?? '',
         ];
 
         $imageFile = ($request->hasFile('popup_image_file') && $request->file('popup_image_file')->isValid())
             ? $request->file('popup_image_file')
             : null;
 
+        $loggedInImageFile = ($request->hasFile('popup_logged_in_image_file') && $request->file('popup_logged_in_image_file')->isValid())
+            ? $request->file('popup_logged_in_image_file')
+            : null;
+
         $this->popupService->updateAll(
             data: $data,
-            imageFile: $imageFile
+            imageFile: $imageFile,
+            loggedInImageFile: $loggedInImageFile
         );
 
         return back()->with('success', 'Promotional Popup (প্রমোশনাল পপআপ সেটিংস) সফলভাবে সংরক্ষিত হয়েছে।');

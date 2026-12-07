@@ -238,7 +238,7 @@ return new class extends Migration
         }
 
         Cache::forget('application_settings:v1');
-        SettingService::clearCache();
+        app(SettingService::class)->clearCache();
     }
 
     /**
@@ -251,6 +251,6 @@ return new class extends Migration
             ->delete();
 
         Cache::forget('application_settings:v1');
-        SettingService::clearCache();
+        app(SettingService::class)->clearCache();
     }
 };

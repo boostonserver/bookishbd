@@ -611,7 +611,7 @@
         <div class="bb-mobile-sticky-bar" aria-label="মোবাইল দ্রুত অর্ডার বার">
             <div class="bb-mobile-sticky-info">
                 <span class="bb-mobile-sticky-title" title="{{ $offer->name }}">{{ $offer->name }}</span>
-                <span class="bb-mobile-sticky-price">{{ $offerData->currencyPrefix() }}{{ $currentPrice }}</span>
+                <span class="bb-mobile-sticky-price">{{ $currentPrice }}</span>
             </div>
             <div class="bb-mobile-sticky-actions">
                 <button type="button" class="bb-mobile-sticky-btn-cart" onclick="document.getElementById('btn-combo-add-cart')?.click()" aria-label="কম্বো কার্টে যোগ করুন">

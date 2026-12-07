@@ -1517,10 +1517,11 @@ body {
   transform: scale(1.04) !important;
 }
 
-/* Combo Count Pill (Top-Right) */
+/* Combo Count Pill (Bottom-Right so it never overlaps top-left discount badge) */
 .bb-combo-count-badge {
   position: absolute !important;
-  top: 6px !important;
+  top: auto !important;
+  bottom: 6px !important;
   right: 6px !important;
   background: rgba(24, 21, 18, 0.82) !important;
   color: #FCE694 !important;

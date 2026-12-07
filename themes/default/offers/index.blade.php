@@ -148,12 +148,12 @@
                         @if ($comboOffers->isNotEmpty() && $campaignOffers->isNotEmpty())
                             <!-- Mega Combo Packages Group -->
                             <div class="mb-12 space-y-5">
-                                <div class="flex items-center justify-between border-b border-gold/40 pb-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/40 pb-3">
                                     <div class="flex items-center gap-2">
-                                        <svg class="h-5 w-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                                        <h3 class="font-display text-xl font-bold text-brown">মেগা কম্বো প্যাকেজসমূহ</h3>
+                                        <svg class="h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                                        <h3 class="font-display text-lg sm:text-xl font-bold text-brown">মেগা কম্বো প্যাকেজসমূহ</h3>
                                     </div>
-                                    <span class="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-900 border border-amber-200">
+                                    <span class="whitespace-nowrap shrink-0 rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-900 border border-amber-200">
                                         {{ $comboOffers->count() }}টি সাশ্রয়ী কম্বো সেট
                                     </span>
                                 </div>
@@ -166,12 +166,12 @@
 
                             <!-- Special Discount & Publisher Campaigns Group -->
                             <div class="space-y-5">
-                                <div class="flex items-center justify-between border-b border-gold/40 pb-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/40 pb-3">
                                     <div class="flex items-center gap-2">
-                                        <svg class="h-5 w-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
-                                        <h3 class="font-display text-xl font-bold text-brown">চলমান বিশেষ ছাড় ও ক্যাম্পেইনসমূহ</h3>
+                                        <svg class="h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+                                        <h3 class="font-display text-lg sm:text-xl font-bold text-brown">চলমান বিশেষ ছাড় ও ক্যাম্পেইনসমূহ</h3>
                                     </div>
-                                    <span class="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900 border border-emerald-200">
+                                    <span class="whitespace-nowrap shrink-0 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900 border border-emerald-200">
                                         {{ $campaignOffers->count() }}টি ক্যাম্পেইন
                                     </span>
                                 </div>

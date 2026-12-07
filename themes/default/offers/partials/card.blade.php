@@ -74,16 +74,16 @@
             </a>
         </h3>
 
-        <div class="bb-book-meta truncate">
+        <div class="bb-book-meta flex flex-wrap items-center gap-x-1 gap-y-0.5 leading-snug" style="white-space: normal !important; overflow: visible !important; text-overflow: clip !important;">
             @if ($offerData->isCombo())
                 <span class="text-[#8A6315] font-semibold">{{ $offerData->productCountLabel() }}</span>
                 @if ($savings)
-                    <span class="text-[#15803d] font-bold ml-1">• সাশ্রয় {{ $savings }}</span>
+                    <span class="text-[#15803d] font-bold">• সাশ্রয় {{ $savings }}</span>
                 @endif
             @else
                 <span class="text-[#8A6315] font-semibold">{{ $offerData->isPublisher() ? 'প্রকাশনী অফার' : 'বিশেষ মূল্যছাড়' }}</span>
                 @if ($savings)
-                    <span class="text-[#15803d] font-bold ml-1">• সাশ্রয় {{ $savings }}</span>
+                    <span class="text-[#15803d] font-bold">• সাশ্রয় {{ $savings }}</span>
                 @endif
             @endif
         </div>

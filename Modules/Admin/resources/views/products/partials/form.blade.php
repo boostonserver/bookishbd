@@ -168,6 +168,22 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    {{-- Print Type Tag (Original / Print on Demand) --}}
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="print_type">Print Tag (বইয়ের ছবির ট্যাগ)</label>
+                            @php $selectedPrintType = old('print_type', $product->print_type ?? ''); @endphp
+                            <select id="print_type" name="print_type" class="form-control @error('print_type') is-invalid @enderror">
+                                <option value="" {{ $selectedPrintType === '' ? 'selected' : '' }}>None (কোনো ট্যাগ নেই)</option>
+                                <option value="original" {{ $selectedPrintType === 'original' ? 'selected' : '' }}>Original</option>
+                                <option value="print_on_demand" {{ $selectedPrintType === 'print_on_demand' ? 'selected' : '' }}>Print on Demand</option>
+                            </select>
+                            @error('print_type')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                </div>
+
                 {{-- Notice / Custom Note --}}
                 <div class="form-group mb-0">
                     <label for="notice">Notice / Book Note (বিশেষ বিজ্ঞপ্তি / নোট)</label>

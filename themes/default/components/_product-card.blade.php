@@ -101,6 +101,15 @@
             </span>
         @endif
 
+        @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
+            @php
+                $isOriginalPrint = $product->print_type === 'original';
+            @endphp
+            <span style="position: absolute; bottom: 8px; left: 8px; z-index: 12; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; pointer-events: none; {{ $isOriginalPrint ? 'background: #181512; color: #E8C96A; border: 1px solid rgba(201, 168, 76, 0.7);' : 'background: #1E293B; color: #F8FAFC; border: 1px solid rgba(148, 163, 184, 0.45);' }}">
+                <span>{{ $isOriginalPrint ? 'Original' : 'Print on Demand' }}</span>
+            </span>
+        @endif
+
         <!-- Order Overlay on Hover -->
         <a href="{{ route('products.show', $product->slug) }}" class="bb-book-quick-look" title="{{ $cardIsPreOrder ? 'প্রি-অর্ডার করুন' : 'অর্ডার করুন' }}">
             <span class="bb-book-quick-look-btn">

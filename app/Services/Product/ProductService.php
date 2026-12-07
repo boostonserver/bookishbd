@@ -334,6 +334,7 @@ class ProductService
             'publisher_id',
             'edition',
             'binding',
+            'print_type',
             'isbn',
             'number_of_pages',
             'language',

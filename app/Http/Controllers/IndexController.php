@@ -35,7 +35,7 @@ final class IndexController extends Controller
     {
         $this->preOrderService->releaseExpiredThrottled();
 
-        $version = (int) Cache::get('catalog:version', 26);
+        $version = (int) Cache::get('catalog:version', 27);
         $cacheKey = "storefront:homepage:catalog_html:v{$version}";
 
         $sliders = $this->sliderService->active();

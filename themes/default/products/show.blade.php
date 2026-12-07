@@ -246,6 +246,15 @@
                                 <span class="bb-look-inside-arrow">↓</span>
                             </button>
                         @endif
+
+                        @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
+                            @php
+                                $isOriginalPrint = $product->print_type === 'original';
+                            @endphp
+                            <span style="position: absolute; bottom: 12px; left: 12px; z-index: 15; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; pointer-events: none; {{ $isOriginalPrint ? 'background: #181512; color: #E8C96A; border: 1px solid rgba(201, 168, 76, 0.7);' : 'background: #1E293B; color: #F8FAFC; border: 1px solid rgba(148, 163, 184, 0.45);' }}">
+                                <span>{{ $isOriginalPrint ? 'Original' : 'Print on Demand' }}</span>
+                            </span>
+                        @endif
                     </div>
 
                     @if ($galleryImages->count() > 1)

@@ -135,6 +135,7 @@ class StoreProductRequest extends FormRequest
             ],
             'edition' => ['nullable', 'string', 'max:120'],
             'binding' => ['nullable', 'string', 'max:80'],
+            'print_type' => ['nullable', 'string', 'in:original,print_on_demand'],
             'isbn' => ['nullable', 'string', 'max:64'],
             'number_of_pages' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'language' => ['nullable', 'string', 'max:64'],

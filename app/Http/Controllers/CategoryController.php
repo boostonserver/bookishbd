@@ -8,8 +8,10 @@ use App\Models\Product;
 use App\Services\CategoryService;
 use App\Services\Product\ProductService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class CategoryController extends Controller
 {
@@ -22,10 +24,23 @@ class CategoryController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function index()
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->input('search', ''));
+        $filter = (string) $request->input('filter', 'all');
+
         $categories = $this->categoryService->activeTree();
-        return view('categories.index', compact('categories'));
+
+        $categoryBookCounts = Cache::remember('storefront:categories:published_counts:v1', now()->addMinutes(10), static function (): array {
+            return Category::query()
+                ->where('is_active', true)
+                ->withCount(['products as published_products_count' => static fn ($q) => $q->published()])
+                ->pluck('published_products_count', 'id')
+                ->map(static fn ($count): int => (int) $count)
+                ->all();
+        });
+
+        return view('categories.index', compact('categories', 'categoryBookCounts', 'search', 'filter'));
     }
 
     public function show(

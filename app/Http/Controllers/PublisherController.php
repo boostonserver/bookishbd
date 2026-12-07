@@ -15,8 +15,9 @@ final class PublisherController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
+        $sort = (string) $request->input('sort', 'popular');
 
-        $publishers = Publisher::query()
+        $query = Publisher::query()
             ->withCount([
                 'products as published_products_count' => static fn ($query) => $query->published(),
             ])
@@ -26,13 +27,21 @@ final class PublisherController extends Controller
                     $q->where('name', 'like', $term)
                         ->orWhere('email', 'like', $term);
                 });
-            })
-            ->orderByDesc('published_products_count')
-            ->orderBy('name')
+            });
+
+        if ($sort === 'name_asc') {
+            $query->orderBy('name');
+        } else {
+            $query->orderByDesc('published_products_count')
+                ->orderBy('name');
+        }
+
+        $publishers = $query
             ->paginate(24)
+            ->onEachSide(1)
             ->withQueryString();
 
-        return view('publishers.index', compact('publishers', 'search'));
+        return view('publishers.index', compact('publishers', 'search', 'sort'));
     }
 
     public function show(string $idOrSlug, Request $request): View

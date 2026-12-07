@@ -13,25 +13,70 @@ use Illuminate\Http\Request;
 
 final class AuthorController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->input('search', ''));
+        $letter = trim((string) $request->input('letter', ''));
+        $sort = (string) $request->input('sort', 'popular');
+        $hasBooksOnly = $request->boolean('has_books', false);
+
         /*
          * The author directory lists all active authors/translators with their
-         * total published books count (as author and translator).
+         * total published books count (as author, translator, or editor).
          */
-        $authors = Author::query()
+        $query = Author::query()
             ->where('is_active', true)
             ->withCount([
-                'products as published_products_count' => static fn ($query) => $query->published(),
-                'translatedProducts as published_translated_products_count' => static fn ($query) => $query->published(),
-                'editedProducts as published_edited_products_count' => static fn ($query) => $query->published(),
+                'products as published_products_count' => static fn ($q) => $q->published(),
+                'translatedProducts as published_translated_products_count' => static fn ($q) => $q->published(),
+                'editedProducts as published_edited_products_count' => static fn ($q) => $q->published(),
             ])
-            ->orderByRaw('(published_products_count + published_translated_products_count + published_edited_products_count) DESC')
-            ->orderByRaw('COALESCE(name_bn, name)')
+            ->when($search !== '', function ($q) use ($search): void {
+                $term = '%' . addcslashes($search, '\\%_') . '%';
+                $q->where(static function ($sub) use ($term): void {
+                    $sub->where('name', 'like', $term)
+                        ->orWhere('name_bn', 'like', $term);
+                });
+            })
+            ->when($letter !== '', function ($q) use ($letter): void {
+                if ($letter === 'vowel') {
+                    $vowels = ['অ', 'আ', 'ই', 'ঈ', 'উ', 'ঊ', 'ঋ', 'এ', 'ঐ', 'ও', 'ঔ'];
+                    $q->where(static function ($sub) use ($vowels): void {
+                        foreach ($vowels as $v) {
+                            $sub->orWhere('name_bn', 'like', $v . '%')
+                                ->orWhere('name', 'like', $v . '%');
+                        }
+                    });
+                    return;
+                }
+
+                $prefix = addcslashes($letter, '\\%_') . '%';
+                $q->where(static function ($sub) use ($prefix): void {
+                    $sub->where('name_bn', 'like', $prefix)
+                        ->orWhere('name', 'like', $prefix);
+                });
+            })
+            ->when($hasBooksOnly, static function ($q): void {
+                $q->where(static function ($sub): void {
+                    $sub->whereHas('products', static fn ($p) => $p->published())
+                        ->orWhereHas('translatedProducts', static fn ($p) => $p->published())
+                        ->orWhereHas('editedProducts', static fn ($p) => $p->published());
+                });
+            });
+
+        if ($sort === 'name_asc') {
+            $query->orderByRaw("COALESCE(NULLIF(name_bn, ''), name) ASC");
+        } else {
+            $query->orderByRaw('(published_products_count + published_translated_products_count + published_edited_products_count) DESC')
+                ->orderByRaw("COALESCE(NULLIF(name_bn, ''), name) ASC");
+        }
+
+        $authors = $query
             ->paginate(24)
+            ->onEachSide(1)
             ->withQueryString();
 
-        return view('authors.index', compact('authors'));
+        return view('authors.index', compact('authors', 'search', 'letter', 'sort', 'hasBooksOnly'));
     }
 
     public function show(Author $author, Request $request): View

@@ -1127,16 +1127,16 @@ body {
   font-size: 13.5px !important;
   font-weight: 700 !important;
   color: #181512 !important;
-  line-height: 1.35 !important;
-  padding-top: 2px !important;
-  padding-bottom: 2px !important;
-  margin-bottom: 4px !important;
+  line-height: 1.38 !important;
+  padding: 0 !important;
+  margin-bottom: 6px !important;
   transition: color 0.15s ease !important;
   display: -webkit-box !important;
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
-  min-height: 36px !important;
+  height: 38px !important;
+  min-height: 38px !important;
   box-sizing: border-box !important;
 }
 

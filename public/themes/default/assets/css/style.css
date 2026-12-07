@@ -1420,12 +1420,13 @@ body {
   }
 
   .bb-book-price {
-    font-size: 13px !important;
+    font-size: 12.5px !important;
   }
 
   .bb-book-cart-btn {
-    padding: 4px 8px !important;
-    font-size: 10.5px !important;
+    padding: 4px 7px !important;
+    font-size: 10px !important;
+    gap: 3px !important;
   }
 
   .bb-card-wishlist-btn {

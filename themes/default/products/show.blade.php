@@ -273,14 +273,9 @@
                         @endphp
                         <div style="display: flex; justify-content: center; align-items: center; margin: 10px 0 6px;">
                             @if ($isOriginalPrint)
-                                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #C9971A; letter-spacing: 0.01em;">
-                                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #FACC15; color: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.08);">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-                                        </svg>
-                                    </span>
-                                    <span>Original Print</span>
-                                </span>
+                                <img src="{{ asset('images/original-print-badge.png') }}"
+                                     alt="Original Print"
+                                     style="height: 28px; width: auto; max-width: 100%; object-fit: contain; display: block;">
                             @else
                                 <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #334155;">
                                     <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #475569; color: #FFFFFF;">

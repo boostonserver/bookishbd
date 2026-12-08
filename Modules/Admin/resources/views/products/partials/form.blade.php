@@ -168,18 +168,38 @@
                     </div>
                 </div>
 
-                <div class="row">
-                    {{-- Print Type Tag (Original / Print on Demand) --}}
+                <div class="row align-items-center">
+                    {{-- Print Type Tag (Original Print / Print on Demand) --}}
                     <div class="col-md-4">
                         <div class="form-group">
                             <label for="print_type">Print Tag (বইয়ের ছবির ট্যাগ)</label>
                             @php $selectedPrintType = old('print_type', $product->print_type ?? ''); @endphp
-                            <select id="print_type" name="print_type" class="form-control @error('print_type') is-invalid @enderror">
+                            <select id="print_type"
+                                    name="print_type"
+                                    class="form-control @error('print_type') is-invalid @enderror"
+                                    onchange="(function(v){var o=document.getElementById('print-tag-preview-original'),p=document.getElementById('print-tag-preview-pod'),n=document.getElementById('print-tag-preview-none');if(o)o.style.display=v==='original'?'inline-flex':'none';if(p)p.style.display=v==='print_on_demand'?'inline-flex':'none';if(n)n.style.display=v===''?'inline-flex':'none';})(this.value)">
                                 <option value="" {{ $selectedPrintType === '' ? 'selected' : '' }}>None (কোনো ট্যাগ নেই)</option>
-                                <option value="original" {{ $selectedPrintType === 'original' ? 'selected' : '' }}>Original</option>
+                                <option value="original" {{ $selectedPrintType === 'original' ? 'selected' : '' }}>Original Print</option>
                                 <option value="print_on_demand" {{ $selectedPrintType === 'print_on_demand' ? 'selected' : '' }}>Print on Demand</option>
                             </select>
                             @error('print_type')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <label class="d-block text-muted small mb-1">স্টোরফ্রন্ট প্রিভিউ (Storefront Preview)</label>
+                            <div class="border rounded bg-light px-3 py-2 d-flex align-items-center" style="min-height: 44px; border-color: #e2e8f0 !important;">
+                                <span id="print-tag-preview-original" style="display: {{ $selectedPrintType === 'original' ? 'inline-flex' : 'none' }}; align-items: center;">
+                                    <img src="{{ asset('images/original-print-badge.png') }}?v=2" alt="Original Print" style="height: 28px; width: auto; object-fit: contain;">
+                                </span>
+                                <span id="print-tag-preview-pod" style="display: {{ $selectedPrintType === 'print_on_demand' ? 'inline-flex' : 'none' }}; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #334155;">
+                                    <i class="fas fa-print text-secondary"></i>
+                                    <span>Print on Demand</span>
+                                </span>
+                                <span id="print-tag-preview-none" class="text-muted small" style="display: {{ $selectedPrintType === '' ? 'inline-flex' : 'none' }};">
+                                    কোনো প্রিন্ট ট্যাগ সিলেক্ট করা হয়নি
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

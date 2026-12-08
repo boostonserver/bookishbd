@@ -265,7 +265,7 @@
                                     <span class="bb-prod-category-pill" style="background: #181512; color: #FAF5EA; border-color: #181512;">
                                         {{ $offerData->kindLabel() }}
                                     </span>
-                                    <span class="bb-product-discount-badge" style="position: static; font-size: 12px; padding: 4px 12px;">
+                                    <span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #B91C1C; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 4px 12px; line-height: 1.2;">
                                         {{ $offerData->badge() ?: 'বিশেষ ছাড়' }}
                                     </span>
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-3 py-1 text-xs font-bold text-[#0284C7]">
@@ -314,53 +314,16 @@
                                 <a href="{{ route('offers.index') }}" class="bb-btn-buy-now" style="padding: 10px 22px; font-size: 13.5px; text-decoration: none; justify-content: center;">
                                     <span>সব অফার দেখুন →</span>
                                 </a>
+                                <a href="#offer-tabs-section"
+                                   onclick="document.getElementById('offer-tabs-section')?.scrollIntoView({behavior: 'smooth'})"
+                                   class="text-center text-xs font-semibold text-[#8C6314] hover:underline pt-1"
+                                   style="text-decoration: none;">
+                                    শর্তাবলি ও বিবরণ দেখুন ↓
+                                </a>
                             </div>
                         </div>
                     </div>
                 @endif
-
-                <!-- Detailed Tabs Section (Cleanly housing the long text paragraphs) -->
-                <section class="mt-8" id="offer-tabs-section">
-                    <div class="bb-product-card" style="padding: 24px 32px;">
-                        <div class="bb-product-tabs-nav" style="margin-bottom: 20px;">
-                            @if(filled($offer->description))
-                                <button type="button" class="bb-tab-btn active offer-tab-btn" data-target="tab-offer-desc" onclick="switchOfferTab('tab-offer-desc', this)">
-                                    অফারের বিবরণ
-                                </button>
-                            @endif
-                            <button type="button" class="bb-tab-btn {{ empty($offer->description) ? 'active' : '' }} offer-tab-btn" data-target="tab-offer-terms" onclick="switchOfferTab('tab-offer-terms', this)">
-                                শর্তাবলি ও নিয়মাবলি
-                            </button>
-                        </div>
-
-                        @if(filled($offer->description))
-                            <div id="tab-offer-desc" class="offer-tab-pane">
-                                <div class="bb-readmore-wrapper">
-                                    <div class="bb-readmore-content" data-clamp-height="160" style="font-family: 'Hind Siliguri', sans-serif; font-size: 15px; line-height: 1.85; color: #372E24;">
-                                        {!! nl2br(e((string) $offer->description)) !!}
-                                        <div class="bb-readmore-fade"></div>
-                                    </div>
-                                    <button type="button" class="bb-readmore-btn" aria-expanded="false">
-                                        <span>আরও দেখুন</span>
-                                        <svg class="bb-readmore-chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        @endif
-
-                        <div id="tab-offer-terms" class="offer-tab-pane {{ filled($offer->description) ? 'hidden' : '' }}">
-                            <div class="space-y-3 text-sm text-[#4A4033] leading-7 font-sans">
-                                <p>• <strong>অফারের মেয়াদ:</strong> {{ $offerData->availabilityLabel() }}</p>
-                                <p>• <strong>অর্ডার সীমা:</strong> এক অর্ডারে ন্যূনতম {{ $offer->minimum_quantity }} {{ $offerData->isCombo() ? 'সেট' : 'টি' }} প্রযোজ্য।</p>
-                                @if($offer->minimum_subtotal !== null)
-                                    <p>• <strong>ন্যূনতম সাবটোটাল:</strong> {{ $offerData->currencyPrefix() }}{{ number_format((float) $offer->minimum_subtotal, 0) }}</p>
-                                @endif
-                                <p>• <strong>ডেলিভারি সুবিধা:</strong> ঢাকা ও সারাদেশের যেকোনো প্রান্তে হোম ডেলিভারি ও সুন্দরবন কুরিয়ার সুবিধা।</p>
-                                <p>• <strong>রিটার্ন পলিসি:</strong> বইয়ে কোনো পৃষ্ঠার সমস্যা বা মুদ্রণ ত্রুটি থাকলে দ্রুততম সময়ে বিনামূল্যে রিপ্লেসমেন্ট দেওয়া হবে।</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
             </div>
         </section>
 
@@ -534,22 +497,380 @@
                         </div>
                     </div>
                 @else
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" style="column-gap: 16px; row-gap: 28px;">
-                        @foreach ($products as $product)
-                            @include('components._product-card', [
-                                'product' => $product,
-                                'quote' => $offerData->productQuotes->get($product->getKey()),
-                                'offer' => $offer,
-                            ])
-                        @endforeach
+                    @php
+                        $offerRoute = route('offers.show', $offer);
+                        $activeOfferFilterCount = 0;
+                        if (filled($filters['search'] ?? '')) $activeOfferFilterCount++;
+                        if (filled($filters['category'] ?? '')) $activeOfferFilterCount++;
+                        if (filled($filters['author'] ?? '')) $activeOfferFilterCount++;
+                        if (filled($filters['publisher'] ?? '')) $activeOfferFilterCount++;
+                        if (filled($filters['min_price'] ?? null)) $activeOfferFilterCount++;
+                        if (filled($filters['max_price'] ?? null)) $activeOfferFilterCount++;
+                        if (($filters['stock'] ?? '') === 'in_stock') $activeOfferFilterCount++;
+                    @endphp
+
+                    <div class="bb-catalog-layout">
+                        <!-- Desktop Left Filter Sidebar -->
+                        <aside class="bb-filter-sidebar hidden lg:block">
+                            <div class="bb-filter-header">
+                                <h3 class="bb-filter-title">
+                                    <svg class="w-4 h-4 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                                    </svg>
+                                    <span>ফিল্টার ও অনুসন্ধান</span>
+                                </h3>
+                                <a href="{{ $offerRoute }}" class="bb-filter-reset">রিসেট</a>
+                            </div>
+
+                            <form id="offer-filter-form" method="GET" action="{{ $offerRoute }}" class="flex flex-col gap-5">
+                                <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'best_selling' }}" id="offer-sort-value">
+                                <input type="hidden" name="per_page" value="{{ request('per_page', 24) }}">
+
+                                <!-- Search -->
+                                <div class="bb-filter-group">
+                                    <label for="offer-book-search" class="bb-filter-label">বইয়ের নাম দিয়ে খুঁজুন</label>
+                                    <div class="bb-filter-input-wrap">
+                                        <input id="offer-book-search"
+                                               type="search"
+                                               name="search"
+                                               value="{{ $filters['search'] ?? '' }}"
+                                               maxlength="120"
+                                               placeholder="বইয়ের নাম, লেখক..."
+                                               class="bb-filter-input-text">
+                                        <svg class="bb-filter-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <!-- Category -->
+                                @if ($categories->isNotEmpty())
+                                    <div class="bb-filter-group">
+                                        <label for="offer-category" class="bb-filter-label">বিষয় ও ক্যাটাগরি</label>
+                                        <select id="offer-category" name="category" class="bb-filter-select" onchange="this.form.submit()">
+                                            <option value="">সকল বিষয় ও ক্যাটাগরি</option>
+                                            @foreach ($categories as $cat)
+                                                <option value="{{ $cat->slug }}" @selected(($filters['category'] ?? '') === $cat->slug)>
+                                                    {{ $cat->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
+                                <!-- Author -->
+                                @if ($authors->isNotEmpty())
+                                    <div class="bb-filter-group">
+                                        <label for="offer-author" class="bb-filter-label">লেখক</label>
+                                        <select id="offer-author" name="author" class="bb-filter-select" onchange="this.form.submit()">
+                                            <option value="">সকল লেখক</option>
+                                            @foreach ($authors as $auth)
+                                                <option value="{{ $auth->slug }}" @selected(($filters['author'] ?? '') === $auth->slug)>
+                                                    {{ $auth->name_bn ?: $auth->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
+                                <!-- Publisher -->
+                                @if ($publishers->isNotEmpty())
+                                    <div class="bb-filter-group">
+                                        <label for="offer-publisher" class="bb-filter-label">প্রকাশনী</label>
+                                        <select id="offer-publisher" name="publisher" class="bb-filter-select" onchange="this.form.submit()">
+                                            <option value="">সকল প্রকাশনী</option>
+                                            @foreach ($publishers as $pub)
+                                                <option value="{{ $pub->slug }}" @selected(($filters['publisher'] ?? '') === $pub->slug)>
+                                                    {{ $pub->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
+                                <!-- Price Range -->
+                                <div class="bb-filter-group">
+                                    <span class="bb-filter-label">মূল্য পরিসর</span>
+                                    <div class="bb-price-range-grid">
+                                        <div>
+                                            <span class="bb-price-input-label">সর্বনিম্ন</span>
+                                            <div class="bb-price-input-box">
+                                                <span class="bb-price-currency">৳</span>
+                                                <input type="number"
+                                                       name="min_price"
+                                                       min="0"
+                                                       step="1"
+                                                       value="{{ $filters['min_price'] ?? '' }}"
+                                                       placeholder="{{ (int) floor($priceBounds['min'] ?? 0) }}"
+                                                       class="bb-price-input">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="bb-price-input-label">সর্বোচ্চ</span>
+                                            <div class="bb-price-input-box">
+                                                <span class="bb-price-currency">৳</span>
+                                                <input type="number"
+                                                       name="max_price"
+                                                       min="0"
+                                                       step="1"
+                                                       value="{{ $filters['max_price'] ?? '' }}"
+                                                       placeholder="{{ (int) ceil($priceBounds['max'] ?? 0) }}"
+                                                       class="bb-price-input">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- In Stock Toggle -->
+                                <div class="bb-filter-group pt-1 border-t border-[#F4EFE4]">
+                                    <label class="bb-filter-checkbox-label">
+                                        <input type="checkbox"
+                                               name="stock"
+                                               value="in_stock"
+                                               @checked(($filters['stock'] ?? '') === 'in_stock')
+                                               onchange="this.form.submit()"
+                                               class="bb-filter-checkbox">
+                                        <span>শুধু স্টকে থাকা বই</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="bb-filter-submit-btn">
+                                    ফিল্টার প্রয়োগ করুন
+                                </button>
+                            </form>
+                        </aside>
+
+                        <!-- Right Catalog Area -->
+                        <div class="bb-catalog-main">
+                            <!-- Mobile Action Toolbar -->
+                            <div class="bb-catalog-mobile-actions lg:hidden">
+                                <button type="button"
+                                        id="open-mobile-offer-filter-btn"
+                                        class="bb-catalog-mobile-filter-btn"
+                                        aria-label="ফিল্টার ওপেন করুন">
+                                    <svg class="w-4 h-4 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                                    </svg>
+                                    <span>ফিল্টার</span>
+                                    @if ($activeOfferFilterCount > 0)
+                                        <span class="bb-filter-count-badge">{{ $activeOfferFilterCount }}</span>
+                                    @endif
+                                </button>
+
+                                <div class="bb-catalog-mobile-sort-wrap">
+                                    <select id="mobile-offer-sort-control" class="bb-catalog-mobile-sort-select" aria-label="বই সাজান">
+                                        <option value="best_selling" @selected(($filters['sort'] ?? 'best_selling') === 'best_selling')>সর্বোচ্চ বিক্রিত</option>
+                                        <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>নতুন প্রকাশিত</option>
+                                        <option value="rating_desc" @selected(($filters['sort'] ?? '') === 'rating_desc')>সর্বোচ্চ রেটিং ও রিভিউ</option>
+                                        <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>মূল্য: কম থেকে বেশি</option>
+                                        <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>মূল্য: বেশি থেকে কম</option>
+                                        <option value="name_asc" @selected(($filters['sort'] ?? '') === 'name_asc')>নাম: অ থেকে হ</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Desktop Sort & Counter Toolbar -->
+                            <div class="bb-catalog-toolbar hidden lg:flex">
+                                <p class="bb-catalog-counter">
+                                    মোট <strong>{{ $products->total() }}</strong> টি বই পাওয়া গেছে
+                                </p>
+                                <div class="bb-catalog-controls">
+                                    <div class="bb-catalog-select-wrap">
+                                        <label for="offer-catalog-sort" class="bb-catalog-label">সাজান:</label>
+                                        <select id="offer-catalog-sort"
+                                                class="bb-catalog-select"
+                                                onchange="document.getElementById('offer-sort-value').value=this.value; document.getElementById('offer-filter-form').submit();">
+                                            <option value="best_selling" @selected(($filters['sort'] ?? 'best_selling') === 'best_selling')>সর্বোচ্চ বিক্রিত</option>
+                                            <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>নতুন প্রকাশিত</option>
+                                            <option value="rating_desc" @selected(($filters['sort'] ?? '') === 'rating_desc')>সর্বোচ্চ রেটিং ও রিভিউ</option>
+                                            <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>মূল্য: কম থেকে বেশি</option>
+                                            <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>মূল্য: বেশি থেকে কম</option>
+                                            <option value="name_asc" @selected(($filters['sort'] ?? '') === 'name_asc')>নাম: অ থেকে হ</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if ($products->isNotEmpty())
+                                <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4" style="column-gap: 16px; row-gap: 28px;">
+                                    @foreach ($products as $product)
+                                        @include('components._product-card', [
+                                            'product' => $product,
+                                            'quote' => $offerData->productQuotes->get($product->getKey()),
+                                            'offer' => $offer,
+                                        ])
+                                    @endforeach
+                                </div>
+
+                                @if ($products->hasPages())
+                                    <div class="mt-8 rounded-2xl border border-[#EBE1CF] bg-white p-3.5 shadow-xs">
+                                        {{ $products->onEachSide(1)->links('components.pagination') }}
+                                    </div>
+                                @endif
+                            @else
+                                <div class="rounded-2xl border border-dashed border-[#E6D7B8] bg-white px-6 py-16 text-center">
+                                    <p class="font-display text-xl font-bold text-[#181512]">ফিল্টার অনুযায়ী কোনো বই পাওয়া যায়নি</p>
+                                    <p class="mt-2 text-sm text-[#786C5E]">অনুগ্রহ করে অন্য ফিল্টার চেষ্টা করুন অথবা ফিল্টার রিসেট করুন।</p>
+                                    <a href="{{ $offerRoute }}" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#181512] px-5 py-2.5 text-sm font-bold text-[#FAF5EA] transition hover:bg-[#322C26]" style="text-decoration: none;">
+                                        <span>ফিল্টার রিসেট করুন</span>
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
-                    @if ($products->hasPages())
-                        <div class="mt-8 rounded-2xl border border-[#EBE1CF] bg-white p-3.5 shadow-xs">
-                            {{ $products->onEachSide(1)->links('components.pagination') }}
+                    <!-- Mobile Off-Canvas Filter Drawer -->
+                    <div id="mobile-offer-filter-drawer" class="bb-filter-drawer hidden" aria-hidden="true">
+                        <div class="bb-filter-drawer-backdrop" id="mobile-offer-filter-backdrop"></div>
+                        <div class="bb-filter-drawer-panel">
+                            <div class="bb-filter-drawer-header">
+                                <h3 class="bb-filter-title">
+                                    <svg class="w-4 h-4 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                                    </svg>
+                                    <span>ফিল্টার ও অনুসন্ধান</span>
+                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <a href="{{ $offerRoute }}" class="bb-filter-reset">রিসেট</a>
+                                    <button type="button" id="close-mobile-offer-filter-btn" class="bb-filter-drawer-close" aria-label="বন্ধ করুন">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bb-filter-drawer-body">
+                                <form id="mobile-offer-filter-form" method="GET" action="{{ $offerRoute }}" class="flex flex-col gap-4">
+                                    <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'best_selling' }}" id="mobile-offer-filter-sort-value">
+                                    <input type="hidden" name="per_page" value="{{ request('per_page', 24) }}">
+
+                                    <div class="bb-filter-group">
+                                        <label for="mobile-offer-book-search" class="bb-filter-label">বইয়ের নাম দিয়ে খুঁজুন</label>
+                                        <div class="bb-filter-input-wrap">
+                                            <input id="mobile-offer-book-search" type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="120" placeholder="বইয়ের নাম, লেখক..." class="bb-filter-input-text">
+                                            <svg class="bb-filter-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    @if ($categories->isNotEmpty())
+                                        <div class="bb-filter-group">
+                                            <label for="mobile-offer-category" class="bb-filter-label">বিষয় ও ক্যাটাগরি</label>
+                                            <select id="mobile-offer-category" name="category" class="bb-filter-select">
+                                                <option value="">সকল বিষয় ও ক্যাটাগরি</option>
+                                                @foreach ($categories as $cat)
+                                                    <option value="{{ $cat->slug }}" @selected(($filters['category'] ?? '') === $cat->slug)>{{ $cat->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+
+                                    @if ($authors->isNotEmpty())
+                                        <div class="bb-filter-group">
+                                            <label for="mobile-offer-author" class="bb-filter-label">লেখক</label>
+                                            <select id="mobile-offer-author" name="author" class="bb-filter-select">
+                                                <option value="">সকল লেখক</option>
+                                                @foreach ($authors as $auth)
+                                                    <option value="{{ $auth->slug }}" @selected(($filters['author'] ?? '') === $auth->slug)>{{ $auth->name_bn ?: $auth->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+
+                                    @if ($publishers->isNotEmpty())
+                                        <div class="bb-filter-group">
+                                            <label for="mobile-offer-publisher" class="bb-filter-label">প্রকাশনী</label>
+                                            <select id="mobile-offer-publisher" name="publisher" class="bb-filter-select">
+                                                <option value="">সকল প্রকাশনী</option>
+                                                @foreach ($publishers as $pub)
+                                                    <option value="{{ $pub->slug }}" @selected(($filters['publisher'] ?? '') === $pub->slug)>{{ $pub->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+
+                                    <div class="bb-filter-group">
+                                        <span class="bb-filter-label">মূল্য পরিসর</span>
+                                        <div class="bb-price-range-grid">
+                                            <div>
+                                                <span class="bb-price-input-label">সর্বনিম্ন</span>
+                                                <div class="bb-price-input-box">
+                                                    <span class="bb-price-currency">৳</span>
+                                                    <input type="number" name="min_price" min="0" step="1" value="{{ $filters['min_price'] ?? '' }}" placeholder="{{ (int) floor($priceBounds['min'] ?? 0) }}" class="bb-price-input">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="bb-price-input-label">সর্বোচ্চ</span>
+                                                <div class="bb-price-input-box">
+                                                    <span class="bb-price-currency">৳</span>
+                                                    <input type="number" name="max_price" min="0" step="1" value="{{ $filters['max_price'] ?? '' }}" placeholder="{{ (int) ceil($priceBounds['max'] ?? 0) }}" class="bb-price-input">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bb-filter-group pt-1 border-t border-[#F4EFE4]">
+                                        <label class="bb-filter-checkbox-label">
+                                            <input type="checkbox" name="stock" value="in_stock" @checked(($filters['stock'] ?? '') === 'in_stock') class="bb-filter-checkbox">
+                                            <span>শুধু স্টকে থাকা বই</span>
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="bb-filter-submit-btn mt-2">
+                                        ফিল্টার প্রয়োগ করুন
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <!-- Detailed Terms & Description Section (Placed cleanly below products) -->
+        <section class="px-6 md:px-12 mt-10" id="offer-tabs-section">
+            <div class="mx-auto max-w-[1250px]">
+                <div class="bb-product-card" style="padding: 24px 32px;">
+                    <div class="bb-product-tabs-nav" style="margin-bottom: 20px;">
+                        @if(filled($offer->description))
+                            <button type="button" class="bb-tab-btn active offer-tab-btn" data-target="tab-offer-desc" onclick="switchOfferTab('tab-offer-desc', this)">
+                                অফারের বিবরণ
+                            </button>
+                        @endif
+                        <button type="button" class="bb-tab-btn {{ empty($offer->description) ? 'active' : '' }} offer-tab-btn" data-target="tab-offer-terms" onclick="switchOfferTab('tab-offer-terms', this)">
+                            শর্তাবলি ও নিয়মাবলি
+                        </button>
+                    </div>
+
+                    @if(filled($offer->description))
+                        <div id="tab-offer-desc" class="offer-tab-pane">
+                            <div class="bb-readmore-wrapper">
+                                <div class="bb-readmore-content" data-clamp-height="160" style="font-family: 'Hind Siliguri', sans-serif; font-size: 15px; line-height: 1.85; color: #372E24;">
+                                    {!! nl2br(e((string) $offer->description)) !!}
+                                    <div class="bb-readmore-fade"></div>
+                                </div>
+                                <button type="button" class="bb-readmore-btn" aria-expanded="false">
+                                    <span>আরও দেখুন</span>
+                                    <svg class="bb-readmore-chevron" width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                                </button>
+                            </div>
                         </div>
                     @endif
-                @endif
+
+                    <div id="tab-offer-terms" class="offer-tab-pane {{ filled($offer->description) ? 'hidden' : '' }}">
+                        <div class="space-y-3 text-sm text-[#4A4033] leading-7 font-sans">
+                            <p>• <strong>অফারের মেয়াদ:</strong> {{ $offerData->availabilityLabel() }}</p>
+                            <p>• <strong>অর্ডার সীমা:</strong> এক অর্ডারে ন্যূনতম {{ $offer->minimum_quantity }} {{ $offerData->isCombo() ? 'সেট' : 'টি' }} প্রযোজ্য।</p>
+                            @if($offer->minimum_subtotal !== null)
+                                <p>• <strong>ন্যূনতম সাবটোটাল:</strong> {{ $offerData->currencyPrefix() }}{{ number_format((float) $offer->minimum_subtotal, 0) }}</p>
+                            @endif
+                            <p>• <strong>ডেলিভারি সুবিধা:</strong> ঢাকা ও সারাদেশের যেকোনো প্রান্তে হোম ডেলিভারি ও সুন্দরবন কুরিয়ার সুবিধা।</p>
+                            <p>• <strong>রিটার্ন পলিসি:</strong> বইয়ে কোনো পৃষ্ঠার সমস্যা বা মুদ্রণ ত্রুটি থাকলে দ্রুততম সময়ে বিনামূল্যে রিপ্লেসমেন্ট দেওয়া হবে।</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -603,6 +924,37 @@
                     this.innerHTML = originalHtml;
                 }
             });
+        });
+
+        // Mobile Offer Filter Drawer & Sort Control
+        const drawer = document.getElementById('mobile-offer-filter-drawer');
+        const openBtn = document.getElementById('open-mobile-offer-filter-btn');
+        const closeBtn = document.getElementById('close-mobile-offer-filter-btn');
+        const backdrop = document.getElementById('mobile-offer-filter-backdrop');
+
+        function openOfferDrawer() {
+            if (!drawer) return;
+            drawer.classList.remove('hidden');
+            drawer.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeOfferDrawer() {
+            if (!drawer) return;
+            drawer.classList.add('hidden');
+            drawer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        openBtn?.addEventListener('click', openOfferDrawer);
+        closeBtn?.addEventListener('click', closeOfferDrawer);
+        backdrop?.addEventListener('click', closeOfferDrawer);
+
+        const mobileSortControl = document.getElementById('mobile-offer-sort-control');
+        mobileSortControl?.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sort', this.value);
+            url.searchParams.delete('page');
+            window.location.href = url.toString();
         });
     });
     </script>

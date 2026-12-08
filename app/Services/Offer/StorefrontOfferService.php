@@ -6,12 +6,16 @@ namespace App\Services\Offer;
 
 use App\DTO\Offer\StorefrontOfferData;
 use App\Enums\OfferKind;
+use App\Models\Author;
+use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Product;
+use App\Models\Publisher;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 final class StorefrontOfferService
 {
@@ -203,14 +207,30 @@ final class StorefrontOfferService
     }
 
     /**
+     * @param  array{
+     *     search?: string,
+     *     category?: string,
+     *     author?: string,
+     *     publisher?: string,
+     *     min_price?: float|null,
+     *     max_price?: float|null,
+     *     stock?: string|null,
+     *     sort?: string
+     * }  $filters
      * @return array{
      *     offerData: StorefrontOfferData,
-     *     products: LengthAwarePaginator<Product>|null
+     *     products: LengthAwarePaginator<Product>|null,
+     *     categories: Collection<int, Category>,
+     *     authors: Collection<int, Author>,
+     *     publishers: Collection<int, Publisher>,
+     *     priceBounds: array{min: float, max: float},
+     *     filters: array<string, mixed>
      * }
      */
     public function details(
         Offer $offer,
-        int $perPage = 12
+        int $perPage = 24,
+        array $filters = []
     ): array {
         $this->ensureActive($offer);
 
@@ -220,17 +240,113 @@ final class StorefrontOfferService
             return [
                 'offerData' => $data,
                 'products' => null,
+                'categories' => collect(),
+                'authors' => collect(),
+                'publishers' => collect(),
+                'priceBounds' => ['min' => 0.0, 'max' => 0.0],
+                'filters' => [],
             ];
         }
 
         $offer->loadMissing(['products:id', 'categories:id', 'publisher']);
-        $products = $this->eligibleProductQuery($offer)
-            ->paginate(max(1, min($perPage, 36)))
-            ->withQueryString();
+        $baseQuery = $this->eligibleProductQuery($offer);
+        $totalEligibleCount = (clone $baseQuery)->count();
 
-        if ($products->total() < 1) {
+        if ($totalEligibleCount < 1) {
             $this->throwNotFound($offer);
         }
+
+        $eligibleIdsSubquery = (clone $baseQuery)->reorder()->select('products.id');
+
+        $priceBounds = [
+            'min' => (float) ((clone $baseQuery)->min('price') ?? 0),
+            'max' => (float) ((clone $baseQuery)->max('price') ?? 0),
+        ];
+
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->whereIn('id', DB::table('category_product')->whereIn('product_id', $eligibleIdsSubquery)->select('category_id'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        $authors = Author::query()
+            ->where('is_active', true)
+            ->whereIn('id', DB::table('author_product')->whereIn('product_id', $eligibleIdsSubquery)->select('author_id'))
+            ->orderByRaw('COALESCE(name_bn, name)')
+            ->get(['id', 'name', 'name_bn', 'slug']);
+
+        $publishers = Publisher::query()
+            ->where('is_active', true)
+            ->whereIn('id', (clone $baseQuery)->reorder()->whereNotNull('publisher_id')->select('publisher_id'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        $selectedCategory = trim((string) ($filters['category'] ?? ''));
+        $selectedAuthor = trim((string) ($filters['author'] ?? ''));
+        $selectedPublisher = trim((string) ($filters['publisher'] ?? ''));
+        $minPrice = isset($filters['min_price']) && $filters['min_price'] !== null ? (float) $filters['min_price'] : null;
+        $maxPrice = isset($filters['max_price']) && $filters['max_price'] !== null ? (float) $filters['max_price'] : null;
+        $stock = $filters['stock'] ?? null;
+        $sort = (string) ($filters['sort'] ?? 'best_selling');
+
+        $filteredQuery = (clone $baseQuery)
+            ->with(['authors:id,name,name_bn,slug', 'publisher:id,name,slug'])
+            ->when($search !== '', function (Builder $q) use ($search): void {
+                $escaped = addcslashes($search, '%_\\');
+                $term = "%{$escaped}%";
+                $q->where(function (Builder $sub) use ($term): void {
+                    $sub->where('products.name', 'like', $term)
+                        ->orWhere('products.slug', 'like', $term)
+                        ->orWhereHas('authors', static function (Builder $aq) use ($term): void {
+                            $aq->where('authors.name', 'like', $term)
+                                ->orWhere('authors.name_bn', 'like', $term);
+                        });
+                });
+            })
+            ->when($selectedCategory !== '', function (Builder $q) use ($selectedCategory): void {
+                $q->whereHas('categories', static fn (Builder $cq) => $cq->where('categories.slug', $selectedCategory));
+            })
+            ->when($selectedAuthor !== '', function (Builder $q) use ($selectedAuthor): void {
+                $q->whereHas('authors', static fn (Builder $aq) => $aq->where('authors.slug', $selectedAuthor));
+            })
+            ->when($selectedPublisher !== '', function (Builder $q) use ($selectedPublisher): void {
+                $q->whereHas('publisher', static fn (Builder $pq) => $pq->where('publishers.slug', $selectedPublisher));
+            })
+            ->when($minPrice !== null, static fn (Builder $q) => $q->where('products.price', '>=', $minPrice))
+            ->when($maxPrice !== null, static fn (Builder $q) => $q->where('products.price', '<=', $maxPrice))
+            ->when($stock === 'in_stock', static function (Builder $q): void {
+                $q->where(function (Builder $sq): void {
+                    $sq->where('products.track_inventory', false)
+                        ->orWhere('products.stock_quantity', '>', 0)
+                        ->orWhere('products.allow_backorder', true);
+                });
+            });
+
+        $filteredQuery->reorder();
+        match ($sort) {
+            'newest' => $filteredQuery->orderByDesc('products.is_featured')
+                ->orderByDesc('products.published_at')
+                ->orderByDesc('products.id'),
+            'price_asc' => $filteredQuery->orderBy('products.price')->orderBy('products.id'),
+            'price_desc' => $filteredQuery->orderByDesc('products.price')->orderByDesc('products.id'),
+            'name_asc' => $filteredQuery->orderBy('products.name')->orderBy('products.id'),
+            'rating_desc' => $filteredQuery->orderByDesc('products.rating_average')
+                ->orderByDesc('products.rating_count')
+                ->orderByDesc('products.id'),
+            default => $filteredQuery->leftJoin('product_metrics', 'products.id', '=', 'product_metrics.product_id')
+                ->select('products.*')
+                ->orderByRaw('COALESCE(product_metrics.sold_quantity, 0) DESC')
+                ->orderByRaw('COALESCE(product_metrics.orders, 0) DESC')
+                ->orderByRaw('COALESCE(product_metrics.popularity_score, 0) DESC')
+                ->orderByDesc('products.is_featured')
+                ->orderByDesc('products.published_at')
+                ->orderByDesc('products.id'),
+        };
+
+        $products = $filteredQuery
+            ->paginate(max(1, min($perPage, 48)))
+            ->withQueryString();
 
         $productCollection = $products->getCollection();
         $quantity = max(1, (int) $offer->minimum_quantity);
@@ -246,9 +362,23 @@ final class StorefrontOfferService
                 products: $productCollection,
                 productQuotes: $quotes,
                 comboQuote: null,
-                eligibleProductCount: $products->total(),
+                eligibleProductCount: $totalEligibleCount,
             ),
             'products' => $products,
+            'categories' => $categories,
+            'authors' => $authors,
+            'publishers' => $publishers,
+            'priceBounds' => $priceBounds,
+            'filters' => [
+                'search' => $search,
+                'category' => $selectedCategory,
+                'author' => $selectedAuthor,
+                'publisher' => $selectedPublisher,
+                'min_price' => $minPrice,
+                'max_price' => $maxPrice,
+                'stock' => $stock,
+                'sort' => $sort,
+            ],
         ];
     }
 

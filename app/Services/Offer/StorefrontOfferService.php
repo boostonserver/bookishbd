@@ -271,7 +271,7 @@ final class StorefrontOfferService
 
         $authors = Author::query()
             ->where('is_active', true)
-            ->whereIn('id', DB::table('author_product')->whereIn('product_id', $eligibleIdsSubquery)->select('author_id'))
+            ->whereIn('id', DB::table('author_book')->whereIn('product_id', $eligibleIdsSubquery)->select('author_id'))
             ->orderByRaw('COALESCE(name_bn, name)')
             ->get(['id', 'name', 'name_bn', 'slug']);
 

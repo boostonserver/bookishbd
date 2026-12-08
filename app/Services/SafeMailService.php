@@ -55,6 +55,11 @@ class SafeMailService
         }
 
         try {
+            $currentTimeout = Config::get('mail.mailers.smtp.timeout');
+            if ($currentTimeout === null || (int) $currentTimeout > 5) {
+                Config::set('mail.mailers.smtp.timeout', 5);
+            }
+
             Mail::to($to)->send($mailable);
             Log::info('[SafeMailService] Email sent successfully to: ' . (is_string($to) ? $to : json_encode($to)));
             return true;
@@ -65,6 +70,20 @@ class SafeMailService
             ]);
             return false;
         }
+    }
+
+    /**
+     * Dispatch email delivery after the HTTP response is sent to avoid blocking user requests.
+     */
+    public static function sendAfterResponse(mixed $to, Mailable $mailable): void
+    {
+        if (empty($to)) {
+            return;
+        }
+
+        dispatch(static function () use ($to, $mailable): void {
+            self::send($to, $mailable);
+        })->afterResponse();
     }
 }
 

@@ -180,7 +180,7 @@ class TicketController extends Controller
         if (!$isInternal) {
             // Notify publisher safely
             if ($ticket->publisher && !empty($ticket->publisher->email)) {
-                \App\Services\SafeMailService::send($ticket->publisher->email, new TicketReplyNotificationMail($ticket, $msg, 'publisher'));
+                \App\Services\SafeMailService::sendAfterResponse($ticket->publisher->email, new TicketReplyNotificationMail($ticket, $msg, 'publisher'));
             }
 
             Alert::success('রিপ্লাই পাঠানো হয়েছে', 'প্রকাশককে ইমেইল ও নোটিফিকেশন সফলভাবে পাঠানো হয়েছে।');
@@ -223,7 +223,7 @@ class TicketController extends Controller
         // If status changed, send notification email to publisher safely
         if ($oldStatus !== $newStatus) {
             if ($ticket->publisher && !empty($ticket->publisher->email)) {
-                \App\Services\SafeMailService::send($ticket->publisher->email, new TicketStatusChangedMail($ticket));
+                \App\Services\SafeMailService::sendAfterResponse($ticket->publisher->email, new TicketStatusChangedMail($ticket));
             }
         }
 

@@ -146,10 +146,10 @@ class TicketController extends Controller
             $adminEmail = $adminUser->email;
         }
 
-        \App\Services\SafeMailService::send($adminEmail, new TicketCreatedAdminMail($ticket));
+        \App\Services\SafeMailService::sendAfterResponse($adminEmail, new TicketCreatedAdminMail($ticket));
 
         if (!empty($publisher->email)) {
-            \App\Services\SafeMailService::send($publisher->email, new TicketCreatedPublisherMail($ticket));
+            \App\Services\SafeMailService::sendAfterResponse($publisher->email, new TicketCreatedPublisherMail($ticket));
         }
 
         Alert::success('সফল হয়েছে!', 'আপনার সাপোর্ট টিকেট #' . $ticket->ticket_number . ' সফলভাবে জমা হয়েছে।');
@@ -232,7 +232,7 @@ class TicketController extends Controller
             $adminEmail = $adminUser->email;
         }
 
-        \App\Services\SafeMailService::send($adminEmail, new TicketReplyNotificationMail($ticket, $msg, 'admin'));
+        \App\Services\SafeMailService::sendAfterResponse($adminEmail, new TicketReplyNotificationMail($ticket, $msg, 'admin'));
 
         Alert::success('রিপ্লাই পাঠানো হয়েছে', 'আপনার বার্তাটি সফলভাবে জমা করা হয়েছে।');
         return redirect()->route('publisher.tickets.show', $ticket->id);
@@ -249,7 +249,7 @@ class TicketController extends Controller
         ]);
 
         if (!empty($publisher->email)) {
-            \App\Services\SafeMailService::send($publisher->email, new TicketStatusChangedMail($ticket));
+            \App\Services\SafeMailService::sendAfterResponse($publisher->email, new TicketStatusChangedMail($ticket));
         }
 
         Alert::success('টিকেট ক্লোজ করা হয়েছে', 'আপনার অনুরোধে টিকেটটি Closed হিসেবে চিহ্নিত করা হয়েছে।');

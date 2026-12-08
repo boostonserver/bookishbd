@@ -15,11 +15,11 @@ enum TicketCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::NewBookRequest => '📦 নতুন বই যুক্ত করার আবেদন (New Book Request)',
-            self::StockUpdate => '📊 স্টক আপডেট অনুরোধ (Stock Update Request)',
-            self::RoyaltyPayment => '💰 রয়্যালটি ও পেমেন্ট সংক্রান্ত (Royalty & Payment)',
-            self::TechnicalSupport => '🛠️ কারিগরি ও প্রযুক্তিগত সহায়তা (Technical Support)',
-            self::GeneralInquiry => '💬 সাধারণ জিজ্ঞাসা (General Inquiry)',
+            self::NewBookRequest => 'নতুন বই যুক্ত করার আবেদন (New Book Request)',
+            self::StockUpdate => 'স্টক আপডেট অনুরোধ (Stock Update Request)',
+            self::RoyaltyPayment => 'রয়্যালটি ও পেমেন্ট সংক্রান্ত (Royalty & Payment)',
+            self::TechnicalSupport => 'কারিগরি ও প্রযুক্তিগত সহায়তা (Technical Support)',
+            self::GeneralInquiry => 'সাধারণ জিজ্ঞাসা (General Inquiry)',
         };
     }
 

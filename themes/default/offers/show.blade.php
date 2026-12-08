@@ -580,7 +580,7 @@
                                         <select id="offer-publisher" name="publisher" class="bb-filter-select" onchange="this.form.submit()">
                                             <option value="">সকল প্রকাশনী</option>
                                             @foreach ($publishers as $pub)
-                                                <option value="{{ $pub->slug }}" @selected(($filters['publisher'] ?? '') === $pub->slug)>
+                                                <option value="{{ $pub->id }}" @selected((string) ($filters['publisher'] ?? '') === (string) $pub->id)>
                                                     {{ $pub->name }}
                                                 </option>
                                             @endforeach
@@ -785,7 +785,7 @@
                                             <select id="mobile-offer-publisher" name="publisher" class="bb-filter-select">
                                                 <option value="">সকল প্রকাশনী</option>
                                                 @foreach ($publishers as $pub)
-                                                    <option value="{{ $pub->slug }}" @selected(($filters['publisher'] ?? '') === $pub->slug)>{{ $pub->name }}</option>
+                                                    <option value="{{ $pub->id }}" @selected((string) ($filters['publisher'] ?? '') === (string) $pub->id)>{{ $pub->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

@@ -279,7 +279,7 @@ final class StorefrontOfferService
             ->where('is_active', true)
             ->whereIn('id', (clone $baseQuery)->reorder()->whereNotNull('publisher_id')->select('publisher_id'))
             ->orderBy('name')
-            ->get(['id', 'name', 'slug']);
+            ->get(['id', 'name']);
 
         $search = trim((string) ($filters['search'] ?? ''));
         $selectedCategory = trim((string) ($filters['category'] ?? ''));
@@ -291,7 +291,7 @@ final class StorefrontOfferService
         $sort = (string) ($filters['sort'] ?? 'best_selling');
 
         $filteredQuery = (clone $baseQuery)
-            ->with(['authors:id,name,name_bn,slug', 'publisher:id,name,slug'])
+            ->with(['authors:id,name,name_bn,slug', 'publisher:id,name'])
             ->when($search !== '', function (Builder $q) use ($search): void {
                 $escaped = addcslashes($search, '%_\\');
                 $term = "%{$escaped}%";
@@ -311,7 +311,7 @@ final class StorefrontOfferService
                 $q->whereHas('authors', static fn (Builder $aq) => $aq->where('authors.slug', $selectedAuthor));
             })
             ->when($selectedPublisher !== '', function (Builder $q) use ($selectedPublisher): void {
-                $q->whereHas('publisher', static fn (Builder $pq) => $pq->where('publishers.slug', $selectedPublisher));
+                $q->where('products.publisher_id', (int) $selectedPublisher);
             })
             ->when($minPrice !== null, static fn (Builder $q) => $q->where('products.price', '>=', $minPrice))
             ->when($maxPrice !== null, static fn (Builder $q) => $q->where('products.price', '<=', $maxPrice))

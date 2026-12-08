@@ -4,9 +4,9 @@ return [
     // Navbar items:
     [
         // want to open in a new tab
-        'text' => 'Website',
+        'text' => 'Live Storefront',
         'route' => 'index',
-        'icon' => 'fas fa-globe',
+        'icon' => 'fas fa-external-link-alt mr-1',
         'topnav' => true,    // top left
         'target' => '_blank',
     ],
@@ -36,7 +36,7 @@ return [
 
     // My Books
     [
-        'text' => 'আমার বইসমূহ (My Books)',
+        'text' => 'My Books',
         'route' => 'author.books.index',
         'icon' => 'fas fa-fw fa-book-open',
         'active' => ['author/books*'],
@@ -44,7 +44,7 @@ return [
 
     // Profile & Settings
     [
-        'text' => 'লেখক প্রোফাইল (Profile)',
+        'text' => 'Profile Settings',
         'route' => 'author.profile.edit',
         'icon' => 'fas fa-fw fa-user-edit',
         'active' => ['author/profile*'],

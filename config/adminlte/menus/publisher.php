@@ -4,9 +4,9 @@ return [
     // Navbar items:
     [
         // want to open in a new tab
-        'text' => 'Website',
+        'text' => 'Live Storefront',
         'route' => 'index',
-        'icon' => 'fas fa-globe',
+        'icon' => 'fas fa-external-link-alt mr-1',
         'topnav' => true,    // top left
         'target' => '_blank',
     ],
@@ -36,7 +36,7 @@ return [
 
     // My Books
     [
-        'text' => 'আমার বইসমূহ (My Books)',
+        'text' => 'My Books',
         'route' => 'publisher.books.index',
         'icon' => 'fas fa-fw fa-book-open',
         'active' => ['publisher/books*'],
@@ -44,7 +44,7 @@ return [
 
     // Support Tickets
     [
-        'text' => 'সাপোর্ট টিকেট (Tickets)',
+        'text' => 'Support Tickets',
         'route' => 'publisher.tickets.index',
         'icon' => 'fas fa-fw fa-headset',
         'active' => ['publisher/tickets*'],
@@ -52,7 +52,7 @@ return [
 
     // Profile & Settings
     [
-        'text' => 'প্রোফাইল সেটিংস (Profile)',
+        'text' => 'Profile Settings',
         'route' => 'publisher.profile.edit',
         'icon' => 'fas fa-fw fa-user-cog',
         'active' => ['publisher/profile*'],

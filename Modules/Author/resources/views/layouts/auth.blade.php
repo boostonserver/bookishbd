@@ -44,7 +44,7 @@
                 <div class="customer-auth-showcase__content">
                     <a href="{{ url('/') }}" class="customer-auth-brand" style="display: flex; align-items: center; text-decoration: none;" aria-label="{{ $siteName }} home">
                         @if (! empty($logoUrl))
-                            <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 46px; width: auto; max-width: 230px; object-fit: contain; display: block;" />
+                            <img src="{{ image_thumb($logoUrl, 260, 70, 85, 'webp') }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 46px; width: auto; max-width: 230px; object-fit: contain; display: block;" />
                         @else
                             <div style="width: 38px; height: 38px; border-radius: 9999px; background: linear-gradient(135deg, #C9A84C, #E8C96A); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; color: #12100E; font-weight: 900; font-size: 18px;">
                                 B
@@ -77,7 +77,7 @@
             <div class="customer-auth-panel">
                 <a href="{{ url('/') }}" class="customer-auth-mobile-brand">
                     @if (! empty($logoUrl))
-                        <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 38px; width: auto; max-width: 200px; object-fit: contain; display: block;" />
+                        <img src="{{ image_thumb($logoUrl, 260, 70, 85, 'webp') }}" alt="{{ $siteName }}" class="customer-auth-brand-logo" style="height: 38px; width: auto; max-width: 200px; object-fit: contain; display: block;" />
                     @else
                         <span style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; color: #FAF5EA;">
                             Grantho<span style="color: #E8C96A;">bazar</span>

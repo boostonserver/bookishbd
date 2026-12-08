@@ -267,15 +267,20 @@
                         </div>
                     @endif
 
+                    @php
+                        $isInCustomerWishlist ??= auth('customer')->check()
+                            && auth('customer')->user()->wishlistProducts()->where('product_id', $product->id)->exists();
+                    @endphp
+
                     @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
                         @php
                             $isOriginalPrint = $product->print_type === 'original';
                         @endphp
-                        <div style="display: flex; justify-content: center; align-items: center; margin: 10px 0 6px;">
+                        <div style="display: flex; justify-content: center; align-items: center; margin: 12px 0 10px;">
                             @if ($isOriginalPrint)
                                 <img src="{{ asset('images/original-print-badge.png') }}"
                                      alt="Original Print"
-                                     style="height: 28px; width: auto; max-width: 100%; object-fit: contain; display: block;">
+                                     style="height: 32px; width: auto; max-width: 100%; object-fit: contain; display: block;">
                             @else
                                 <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #334155;">
                                     <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #475569; color: #FFFFFF;">
@@ -290,6 +295,20 @@
                             @endif
                         </div>
                     @endif
+
+                    {{-- Rokomari-Style Left-Column Wishlist Action --}}
+                    <button type="button"
+                            class="bb-secondary-btn js-wishlist-toggle {{ $isInCustomerWishlist ? 'in-wishlist' : '' }}"
+                            data-product-id="{{ $product->id }}"
+                            data-wishlist-url="{{ route('wishlist.toggle', $product) }}"
+                            style="width: 100%; margin-top: 6px; margin-bottom: 10px; justify-content: center; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 500;"
+                            title="{{ $isInCustomerWishlist ? 'পছন্দ তালিকা থেকে সরান' : 'পছন্দ তালিকায় রাখুন' }}"
+                            aria-label="{{ $isInCustomerWishlist ? 'পছন্দ তালিকা থেকে সরান' : 'পছন্দ তালিকায় রাখুন' }}">
+                        <svg class="bb-heart-icon" width="17" height="17" fill="{{ $isInCustomerWishlist ? '#DC2626' : 'none' }}" stroke="{{ $isInCustomerWishlist ? '#DC2626' : 'currentColor' }}" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span class="js-wishlist-label">{{ $isInCustomerWishlist ? 'উইশলিস্টে যুক্ত' : 'পছন্দের তালিকায় রাখুন' }}</span>
+                    </button>
 
                     @if (filled($samplePdfUrl))
                         <button type="button" class="bb-read-sample-btn js-open-look-inside" aria-label="বইয়ের নমুনা পাতা পড়ুন">

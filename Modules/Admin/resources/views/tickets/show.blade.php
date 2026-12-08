@@ -18,6 +18,21 @@
     </div>
 @stop
 
+@include('partials.tickets.summernote')
+
+@push('js')
+<script>
+    (function ($) {
+        $('.canned-reply-btn').on('click', function () {
+            var html = $(this).data('template');
+            if (typeof window.insertTicketTemplate === 'function') {
+                window.insertTicketTemplate('#admin_message', html);
+            }
+        });
+    })(jQuery);
+</script>
+@endpush
+
 @section('content')
     <div class="row">
         {{-- LEFT COLUMN: CONVERSATION & REPLY --}}
@@ -56,38 +71,12 @@
                                                 <i class="fas fa-eye-slash mr-1"></i> Private Note (Only visible to admin staff)
                                             </div>
                                         @endif
-                                        <div style="white-space: pre-line; font-size: 14px; line-height: 1.6; color: #2D3748;">
-                                            {{ $msg->message }}
+                                        <div class="ticket-rich-content">
+                                            {!! \App\Support\HtmlSanitizer::clean($msg->message) !!}
                                         </div>
 
                                         {{-- ATTACHMENTS --}}
-                                        @if(!empty($msg->attachments) && is_array($msg->attachments))
-                                            <div class="border-top mt-3 pt-2">
-                                                <div class="small font-weight-bold text-muted mb-2">
-                                                    <i class="fas fa-paperclip mr-1"></i>Attachments ({{ count($msg->attachments) }}):
-                                                </div>
-                                                <div class="d-flex flex-wrap gap-2">
-                                                    @foreach($msg->attachments as $att)
-                                                        @php
-                                                            $attPath = $att['path'] ?? '';
-                                                            $attName = $att['name'] ?? 'attachment';
-                                                            $attUrl = asset('storage/' . $attPath);
-                                                            $isImg = in_array(strtolower(pathinfo($attName, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-                                                        @endphp
-                                                        @if($isImg)
-                                                            <a href="{{ $attUrl }}" target="_blank" class="d-inline-block border rounded p-1 bg-white mr-2 mb-2 text-decoration-none shadow-sm">
-                                                                <img src="{{ $attUrl }}" alt="{{ $attName }}" style="max-height: 90px; max-width: 130px; object-fit: cover;" class="rounded">
-                                                                <div class="small text-truncate mt-1 text-center text-dark" style="max-width: 130px;">{{ $attName }}</div>
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ $attUrl }}" target="_blank" class="btn btn-sm btn-outline-secondary mr-2 mb-2 shadow-sm text-decoration-none">
-                                                                <i class="fas fa-file-download mr-1 text-primary"></i> {{ $attName }}
-                                                            </a>
-                                                        @endif
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        @endif
+                                        @include('partials.tickets.attachments', ['attachments' => $msg->attachments])
                                     </div>
                                 </div>
                             </div>
@@ -106,19 +95,43 @@
                 <form action="{{ route('admin.tickets.reply', $ticket->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="card-body">
+                        {{-- Quick Reply / Canned Responses --}}
+                        <div class="mb-3">
+                            <label class="small text-muted d-block mb-1" style="font-weight: 600;">
+                                <i class="fas fa-bolt text-warning mr-1"></i>Quick Reply Templates (১-ক্লিকে ইনসার্ট করুন):
+                            </label>
+                            <div class="d-flex flex-wrap" style="gap: 6px;">
+                                <button type="button" class="btn btn-xs btn-outline-secondary canned-reply-btn"
+                                        data-template="<p>আসসালামু আলাইকুম,</p><p>আপনার অনুরোধকৃত বইটি সফলভাবে রিভিউ এবং <strong>BookishBD স্টোরফ্রন্টে অনুমোদন</strong> করা হয়েছে। যেকোনো প্রয়োজনে আমাদের সাথে যোগাযোগ করুন।</p><p>ধন্যবাদান্তে,<br>BookishBD সাপোর্ট টিম</p>">
+                                    <i class="fas fa-book mr-1"></i> বই অনুমোদিত
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary canned-reply-btn"
+                                        data-template="<p>আসসালামু আলাইকুম,</p><p>আপনার অনুরোধ অনুযায়ী বইয়ের <strong>স্টক ও তথ্য আপডেট</strong> করা হয়েছে। অনুগ্রহ করে আপনার পোর্টাল থেকে যাচাই করে নিন।</p><p>ধন্যবাদান্তে,<br>BookishBD সাপোর্ট টিম</p>">
+                                    <i class="fas fa-boxes mr-1"></i> স্টক আপডেট সম্পন্ন
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary canned-reply-btn"
+                                        data-template="<p>আসসালামু আলাইকুম,</p><p>আপনার রয়্যালটি/পেমেন্ট সংক্রান্ত রিকোয়েস্টটি আমাদের অ্যাকাউন্টস টিম প্রসেস করছে। <strong>২৪-৪৮ কর্মঘণ্টার</strong> মধ্যে পেমেন্ট সম্পন্ন হয়ে যাবে।</p><p>ধন্যবাদান্তে,<br>BookishBD সাপোর্ট টিম</p>">
+                                    <i class="fas fa-money-check-alt mr-1"></i> পেমেন্ট প্রসেসিং
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary canned-reply-btn"
+                                        data-template="<p>আসসালামু আলাইকুম,</p><p>বিষয়টি দ্রুত সমাধানের জন্য আমাদের নিচের তথ্যগুলো প্রয়োজন:</p><ul><li>বইয়ের নাম ও ISBN:</li><li>প্রচ্ছদ / নমুনা ছবি (প্রযোজ্য হলে):</li></ul><p>অনুগ্রহ করে রিপ্লাইয়ে তথ্যগুলো দিন।</p>">
+                                    <i class="fas fa-info-circle mr-1"></i> অতিরিক্ত তথ্য চাই
+                                </button>
+                            </div>
+                        </div>
+
                         {{-- Message --}}
                         <div class="mb-3">
                             <label for="admin_message" class="form-label font-weight-bold">
                                 Message / Response <span class="text-danger">*</span>
                             </label>
-                            <textarea name="message" 
-                                      id="admin_message" 
-                                      rows="5" 
-                                      class="form-control @error('message') is-invalid @enderror" 
-                                      placeholder="Type your response to publisher, or enter staff notes..." 
-                                      required>{{ old('message') }}</textarea>
+                            <textarea name="message"
+                                      id="admin_message"
+                                      data-height="220"
+                                      class="form-control ticket-rich-editor @error('message') is-invalid @enderror"
+                                      placeholder="Type your response to publisher, or enter staff notes...">{!! old('message') !!}</textarea>
                             @error('message')
-                                <span class="invalid-feedback">{{ $message }}</span>
+                                <span class="invalid-feedback d-block">{{ $message }}</span>
                             @enderror
                         </div>
 
@@ -172,6 +185,18 @@
                     @csrf
                     @method('PATCH')
                     <div class="card-body pt-0">
+                        {{-- Category --}}
+                        <div class="form-group mb-3">
+                            <label for="update_category" class="form-label font-weight-bold small">Category</label>
+                            <select name="category" id="update_category" class="form-control form-control-sm">
+                                @foreach(\App\Enums\TicketCategory::cases() as $cat)
+                                    <option value="{{ $cat->value }}" @selected($ticket->category->value === $cat->value)>
+                                        {{ $cat->label() }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
                         {{-- Status --}}
                         <div class="form-group mb-3">
                             <label for="update_status" class="form-label font-weight-bold small">Status</label>
@@ -210,10 +235,19 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-sm btn-block font-weight-bold shadow-sm">
-                            <i class="fas fa-save mr-1"></i> Update Ticket Status
+                            <i class="fas fa-save mr-1"></i> Update Ticket Controls
                         </button>
                     </div>
                 </form>
+                <div class="card-footer bg-light border-top">
+                    <form action="{{ route('admin.tickets.destroy', $ticket->id) }}" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই টিকেটটি স্থায়ীভাবে ডিলিট করতে চান?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-outline-danger btn-xs btn-block">
+                            <i class="fas fa-trash-alt mr-1"></i> Delete Ticket
+                        </button>
+                    </form>
+                </div>
             </div>
 
             {{-- PUBLISHER PROFILE SUMMARY --}}
@@ -275,3 +309,18 @@
         </div>
     </div>
 @stop
+
+@include('partials.tickets.summernote')
+
+@push('js')
+<script>
+    (function ($) {
+        $('.canned-reply-btn').on('click', function () {
+            var html = $(this).data('template');
+            if (typeof window.insertTicketTemplate === 'function') {
+                window.insertTicketTemplate('#admin_message', html);
+            }
+        });
+    })(jQuery);
+</script>
+@endpush

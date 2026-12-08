@@ -83,6 +83,7 @@ Route::prefix('publisher')
                 Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
                 Route::post('/tickets/{ticket}/reply', [TicketController::class, 'reply'])->name('tickets.reply');
                 Route::post('/tickets/{ticket}/close', [TicketController::class, 'close'])->name('tickets.close');
+                Route::post('/tickets/{ticket}/reopen', [TicketController::class, 'reopen'])->name('tickets.reopen');
 
                 // Profile & Settings
                 Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

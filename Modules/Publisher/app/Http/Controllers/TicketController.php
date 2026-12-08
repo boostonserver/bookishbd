@@ -15,11 +15,12 @@ use App\Mail\TicketStatusChangedMail;
 use App\Models\Admin;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketMessage;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -28,8 +29,15 @@ class TicketController extends Controller
     public function index(Request $request): View
     {
         $publisher = Auth::guard('publisher')->user();
-        $query = SupportTicket::forPublisher((int) $publisher->id)
-            ->with(['messages' => fn ($q) => $q->latest()->limit(1)])
+        $baseQuery = SupportTicket::forPublisher((int) $publisher->id);
+
+        $totalCount = (clone $baseQuery)->count();
+        $openCount = (clone $baseQuery)->whereIn('status', [TicketStatus::Open, TicketStatus::InProgress])->count();
+        $waitingReplyCount = (clone $baseQuery)->where('status', TicketStatus::WaitingReply)->count();
+        $resolvedCount = (clone $baseQuery)->whereIn('status', [TicketStatus::Resolved, TicketStatus::Closed])->count();
+
+        $query = (clone $baseQuery)
+            ->with(['publicMessages' => fn ($q) => $q->latest()->limit(1)])
             ->latest('last_replied_at');
 
         if ($status = $request->input('status')) {
@@ -54,7 +62,13 @@ class TicketController extends Controller
 
         $tickets = $query->paginate(12)->withQueryString();
 
-        return view('publisher::tickets.index', compact('tickets'));
+        return view('publisher::tickets.index', compact(
+            'tickets',
+            'totalCount',
+            'openCount',
+            'waitingReplyCount',
+            'resolvedCount'
+        ));
     }
 
     public function create(): View
@@ -67,13 +81,21 @@ class TicketController extends Controller
         $publisher = Auth::guard('publisher')->user();
 
         $validated = $request->validate([
-            'category' => ['required', 'string'],
-            'priority' => ['required', 'string'],
+            'category' => ['required', 'string', Rule::enum(TicketCategory::class)],
+            'priority' => ['required', 'string', Rule::enum(TicketPriority::class)],
             'subject' => ['required', 'string', 'max:255'],
-            'message' => ['required', 'string', 'min:5', 'max:10000'],
+            'message' => ['required', 'string', 'max:30000'],
             'attachments' => ['nullable', 'array', 'max:5'],
             'attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xlsx,zip', 'max:10240'],
         ]);
+
+        if (!HtmlSanitizer::hasContent($validated['message'])) {
+            return back()
+                ->withInput()
+                ->withErrors(['message' => 'দয়া করে বিস্তারিত বার্তা লিখুন।']);
+        }
+
+        $cleanMessage = HtmlSanitizer::clean($validated['message']);
 
         // Process attachments
         $uploadedAttachments = [];
@@ -91,29 +113,31 @@ class TicketController extends Controller
             }
         }
 
-        // Create Ticket
-        $ticket = SupportTicket::create([
-            'ticket_number' => SupportTicket::generateTicketNumber(),
-            'user_type' => 'publisher',
-            'user_id' => $publisher->id,
-            'publisher_id' => $publisher->id,
-            'category' => $validated['category'],
-            'priority' => $validated['priority'],
-            'status' => TicketStatus::Open,
-            'subject' => $validated['subject'],
-            'last_replied_at' => now(),
-            'last_replied_by_type' => 'publisher',
-        ]);
+        $ticket = DB::transaction(function () use ($publisher, $validated, $cleanMessage, $uploadedAttachments): SupportTicket {
+            $ticket = SupportTicket::create([
+                'ticket_number' => SupportTicket::generateTicketNumber(),
+                'user_type' => 'publisher',
+                'user_id' => $publisher->id,
+                'publisher_id' => $publisher->id,
+                'category' => $validated['category'],
+                'priority' => $validated['priority'],
+                'status' => TicketStatus::Open,
+                'subject' => trim($validated['subject']),
+                'last_replied_at' => now(),
+                'last_replied_by_type' => 'publisher',
+            ]);
 
-        // Create First Message
-        SupportTicketMessage::create([
-            'ticket_id' => $ticket->id,
-            'sender_type' => 'publisher',
-            'sender_id' => $publisher->id,
-            'sender_name' => $publisher->name,
-            'message' => $validated['message'],
-            'attachments' => $uploadedAttachments,
-        ]);
+            SupportTicketMessage::create([
+                'ticket_id' => $ticket->id,
+                'sender_type' => 'publisher',
+                'sender_id' => $publisher->id,
+                'sender_name' => $publisher->name,
+                'message' => $cleanMessage,
+                'attachments' => $uploadedAttachments,
+            ]);
+
+            return $ticket;
+        });
 
         // Trigger Automated Emails (Safe SMTP with zero-crash fallback)
         $adminEmail = config('mail.from.address', 'support@granthobazar.com');
@@ -153,10 +177,18 @@ class TicketController extends Controller
         }
 
         $validated = $request->validate([
-            'message' => ['required', 'string', 'min:2', 'max:10000'],
+            'message' => ['required', 'string', 'max:30000'],
             'attachments' => ['nullable', 'array', 'max:5'],
             'attachments.*' => ['file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xlsx,zip', 'max:10240'],
         ]);
+
+        if (!HtmlSanitizer::hasContent($validated['message'])) {
+            return back()
+                ->withInput()
+                ->withErrors(['message' => 'দয়া করে রিপ্লাই বার্তা লিখুন।']);
+        }
+
+        $cleanMessage = HtmlSanitizer::clean($validated['message']);
 
         $uploadedAttachments = [];
         if ($request->hasFile('attachments')) {
@@ -173,21 +205,25 @@ class TicketController extends Controller
             }
         }
 
-        $msg = SupportTicketMessage::create([
-            'ticket_id' => $ticket->id,
-            'sender_type' => 'publisher',
-            'sender_id' => $publisher->id,
-            'sender_name' => $publisher->name,
-            'message' => $validated['message'],
-            'attachments' => $uploadedAttachments,
-            'is_internal_note' => false,
-        ]);
+        $msg = DB::transaction(function () use ($ticket, $publisher, $cleanMessage, $uploadedAttachments): SupportTicketMessage {
+            $msg = SupportTicketMessage::create([
+                'ticket_id' => $ticket->id,
+                'sender_type' => 'publisher',
+                'sender_id' => $publisher->id,
+                'sender_name' => $publisher->name,
+                'message' => $cleanMessage,
+                'attachments' => $uploadedAttachments,
+                'is_internal_note' => false,
+            ]);
 
-        $ticket->update([
-            'status' => TicketStatus::WaitingReply,
-            'last_replied_at' => now(),
-            'last_replied_by_type' => 'publisher',
-        ]);
+            $ticket->update([
+                'status' => TicketStatus::WaitingReply,
+                'last_replied_at' => now(),
+                'last_replied_by_type' => 'publisher',
+            ]);
+
+            return $msg;
+        });
 
         // Send Email Alert to Admin safely
         $adminEmail = config('mail.from.address', 'support@granthobazar.com');
@@ -217,6 +253,22 @@ class TicketController extends Controller
         }
 
         Alert::success('টিকেট ক্লোজ করা হয়েছে', 'আপনার অনুরোধে টিকেটটি Closed হিসেবে চিহ্নিত করা হয়েছে।');
+        return redirect()->route('publisher.tickets.show', $ticket->id);
+    }
+
+    public function reopen(int $id): RedirectResponse
+    {
+        $publisher = Auth::guard('publisher')->user();
+        $ticket = SupportTicket::forPublisher((int) $publisher->id)->findOrFail($id);
+
+        $ticket->update([
+            'status' => TicketStatus::Open,
+            'closed_at' => null,
+            'last_replied_at' => now(),
+            'last_replied_by_type' => 'publisher',
+        ]);
+
+        Alert::success('টিকেট পুনরায় চালু হয়েছে', 'টিকেটটি আবার Open করা হয়েছে। আপনি এখন নতুন বার্তা পাঠাতে পারবেন।');
         return redirect()->route('publisher.tickets.show', $ticket->id);
     }
 }

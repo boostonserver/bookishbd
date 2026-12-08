@@ -122,6 +122,16 @@
 ---
 
 ## 6. Changelog & Decision History
+  - **Support Ticket System 500 Fix & Rich Editor / Admin Operational Upgrade (2026-12-08)**:
+    - **Root Causes Fixed**:
+      - Fixed `ValueError ("book_request" is not a valid backing value for enum App\Enums\TicketCategory)` in `Modules/Publisher/resources/views/tickets/create.blade.php` & `Modules/Publisher/app/Http/Controllers/TicketController.php` by syncing all `TicketCategory`, `TicketPriority`, and `TicketStatus` enum cases with `Rule::enum(...)` validation and backward-compatible query mapping.
+      - Fixed broken schema/enum references in `Modules/Publisher/resources/views/tickets/index.blade.php` & `show.blade.php` (`$ticket->publicMessages` instead of `$ticket->messages` to keep internal admin notes private, array-based `$msg->attachments`, enum labels/badges, and `last_replied_at`).
+    - **Upgrades Implemented**:
+      - **Safe HTML Sanitizer**: Added `app/Support/HtmlSanitizer.php` (`clean()`, `hasContent()`, `plainText()`) using `DOMDocument` allowlist sanitization.
+      - **Shared Ticket Partials**: Added `resources/views/partials/tickets/summernote.blade.php` (local `public/vendor/summernote/summernote-bs4.*`) & `resources/views/partials/tickets/attachments.blade.php` (image thumbnails + file size download chips).
+      - **Publisher Portal**: Added KPI cards, Search/Category/Status/Priority filter bar, Summernote Rich Text Editor on create/reply, and Close/Reopen controls (`publisher.tickets.reopen`).
+      - **Admin Portal**: Added Quick Operational Filters (`Needs Reply`, `Unassigned`, `Urgent`, `My Tickets`), 24h+ Overdue SLA badges, Bulk Actions (`admin.tickets.bulk`), 1-click Canned Reply Templates + Summernote editor on reply/internal note, Category update control, and Ticket Delete (`admin.tickets.destroy`).
+
   - **Product Editor (সম্পাদক) Integration & Instant Multi-Dropdown Contributor Synchronization (2026-11-02)**:
     - **Context & Bug Report (`media_1793622474574_bf6b6696.png`, `media_1793622539671_d75bce0c.png`, `media_1793622555200_9a8ccd30.png`)**:
       - Client requested adding Editors (সম্পাদক) to the Product Create/Edit form under the "Authors, Translators & Publishers" card, behaving like Translators by automatically listing all created Authors.

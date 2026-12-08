@@ -487,9 +487,11 @@ Route::prefix('admin')
                     ->name('tickets.')
                     ->group(function (): void {
                         Route::get('/', 'index')->name('index');
+                        Route::post('/bulk-action', 'bulkAction')->name('bulk');
                         Route::get('/{ticket}', 'show')->name('show');
                         Route::post('/{ticket}/reply', 'reply')->name('reply');
                         Route::patch('/{ticket}/status', 'updateStatus')->name('status.update');
+                        Route::delete('/{ticket}', 'destroy')->name('destroy');
                     });
 
                 // POINT & REWARD SYSTEM

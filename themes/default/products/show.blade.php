@@ -246,15 +246,6 @@
                                 <span class="bb-look-inside-arrow">↓</span>
                             </button>
                         @endif
-
-                        @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
-                            @php
-                                $isOriginalPrint = $product->print_type === 'original';
-                            @endphp
-                            <span style="position: absolute; bottom: 12px; left: 12px; z-index: 15; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; pointer-events: none; {{ $isOriginalPrint ? 'background: #181512; color: #E8C96A; border: 1px solid rgba(201, 168, 76, 0.7);' : 'background: #1E293B; color: #F8FAFC; border: 1px solid rgba(148, 163, 184, 0.45);' }}">
-                                <span>{{ $isOriginalPrint ? 'Original' : 'Print on Demand' }}</span>
-                            </span>
-                        @endif
                     </div>
 
                     @if ($galleryImages->count() > 1)
@@ -273,6 +264,35 @@
                                     <img src="{{ $thumbnailUrl }}" alt="" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;" loading="lazy">
                                 </button>
                             @endforeach
+                        </div>
+                    @endif
+
+                    @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
+                        @php
+                            $isOriginalPrint = $product->print_type === 'original';
+                        @endphp
+                        <div style="display: flex; justify-content: center; align-items: center; margin: 10px 0 6px;">
+                            @if ($isOriginalPrint)
+                                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #C9971A; letter-spacing: 0.01em;">
+                                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #FACC15; color: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.08);">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                                        </svg>
+                                    </span>
+                                    <span>Original Print</span>
+                                </span>
+                            @else
+                                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #334155;">
+                                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #475569; color: #FFFFFF;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 6 2 18 2 18 9"/>
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                            <rect x="6" y="14" width="12" height="8"/>
+                                        </svg>
+                                    </span>
+                                    <span>Print on Demand</span>
+                                </span>
+                            @endif
                         </div>
                     @endif
 

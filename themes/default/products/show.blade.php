@@ -236,11 +236,11 @@
                             @php
                                 $isOriginalPrint = $product->print_type === 'original';
                             @endphp
-                            <div style="display: flex; justify-content: center; align-items: center; margin-top: 10px;">
+                            <div style="display: flex; justify-content: center; align-items: center; margin-top: 12px;">
                                 @if ($isOriginalPrint)
-                                    <img src="{{ asset('images/original-print-badge.png') }}"
+                                    <img src="{{ asset('images/original-print-badge.png') }}?v=2"
                                          alt="Original Print"
-                                         style="height: 26px; width: auto; max-width: 100%; object-fit: contain; display: block;">
+                                         style="height: 38px; width: auto; max-width: 100%; object-fit: contain; display: block;">
                                 @else
                                     <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #334155;">
                                         <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #475569; color: #FFFFFF;">

@@ -117,7 +117,7 @@
                         <form id="author-filter-form"
                               method="GET"
                               action="{{ route('authors.show', $author->slug) }}">
-                            <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'newest' }}" id="author-sort-value">
+                            <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'best_selling' }}" id="author-sort-value">
                             <input type="hidden" name="per_page" value="{{ request('per_page', 24) }}">
 
                             <!-- Search Field -->
@@ -299,6 +299,7 @@
 
                         <div class="bb-catalog-mobile-sort-wrap">
                             <select id="mobile-author-sort-control" class="bb-catalog-mobile-sort-select" aria-label="বই সাজান">
+                                <option value="best_selling" @selected(($filters['sort'] ?? 'best_selling') === 'best_selling')>সর্বোচ্চ বিক্রিত</option>
                                 <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>নতুন প্রকাশিত</option>
                                 <option value="rating_desc" @selected(($filters['sort'] ?? '') === 'rating_desc')>সর্বোচ্চ রেটিং ও রিভিউ</option>
                                 <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>মূল্য: কম থেকে বেশি</option>
@@ -319,6 +320,7 @@
                                 <select id="author-catalog-sort"
                                         class="bb-catalog-select"
                                         onchange="document.getElementById('author-sort-value').value=this.value; document.getElementById('author-filter-form').submit();">
+                                    <option value="best_selling" @selected(($filters['sort'] ?? 'best_selling') === 'best_selling')>সর্বোচ্চ বিক্রিত</option>
                                     <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>নতুন প্রকাশিত</option>
                                 <option value="rating_desc" @selected(($filters['sort'] ?? '') === 'rating_desc')>সর্বোচ্চ রেটিং ও রিভিউ</option>
                                     <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>মূল্য: কম থেকে বেশি</option>
@@ -388,7 +390,7 @@
 
             <div class="bb-filter-drawer-body">
                 <form id="mobile-author-filter-form" method="GET" action="{{ route('authors.show', $author->slug) }}" class="flex flex-col gap-4">
-                    <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'newest' }}" id="mobile-author-filter-sort-value">
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'best_selling' }}" id="mobile-author-filter-sort-value">
                     <input type="hidden" name="per_page" value="{{ request('per_page', 24) }}">
 
                     <!-- Search Field -->

@@ -57,7 +57,7 @@ final class PublisherController extends Controller
         $maxPrice = $request->filled('max_price') && is_numeric($request->input('max_price')) ? (float) $request->input('max_price') : null;
         $stock = $request->input('stock');
         $minRating = $request->filled('min_rating') && is_numeric($request->input('min_rating')) ? (float) $request->input('min_rating') : null;
-        $sort = (string) $request->input('sort', 'newest');
+        $sort = (string) $request->input('sort', 'best_selling');
         $defaultPerPage = (int) (app(\App\Services\SettingService::class)->get('catalog_products_per_page') ?: 24);
         $perPage = (int) $request->input('per_page', $defaultPerPage);
 
@@ -127,11 +127,19 @@ final class PublisherController extends Controller
 
         // Sorting
         match ($sort) {
+            'newest' => $query->orderByDesc('products.is_featured')
+                ->orderByDesc('products.published_at')
+                ->orderByDesc('products.id'),
             'price_asc' => $query->orderBy('price')->orderBy('id'),
             'price_desc' => $query->orderByDesc('price')->orderByDesc('id'),
             'name_asc' => $query->orderBy('name')->orderBy('id'),
             'rating_desc' => $query->orderByDesc('products.rating_average')->orderByDesc('products.rating_count')->orderByDesc('products.id'),
-            default => $query->orderByDesc('products.is_featured')
+            default => $query->leftJoin('product_metrics', 'products.id', '=', 'product_metrics.product_id')
+                ->select('products.*')
+                ->orderByRaw('COALESCE(product_metrics.sold_quantity, 0) DESC')
+                ->orderByRaw('COALESCE(product_metrics.orders, 0) DESC')
+                ->orderByRaw('COALESCE(product_metrics.popularity_score, 0) DESC')
+                ->orderByDesc('products.is_featured')
                 ->orderByDesc('products.published_at')
                 ->orderByDesc('products.id'),
         };

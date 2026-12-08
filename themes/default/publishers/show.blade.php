@@ -47,17 +47,21 @@
                                     </svg>
                                     <span>প্রকাশনী পরিচিতি</span>
                                 </span>
-                                @if ($publisher->is_verified)
-                                    <span class="inline-flex items-center gap-1 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-0.5 text-xs font-bold text-[#15803D]">
-                                        <i class="fas fa-check-circle text-[10px]"></i>
-                                        <span>ভেরিফাইড প্রকাশনী</span>
-                                    </span>
-                                @endif
                             </div>
 
                             <!-- Publisher Name -->
-                            <h1 class="font-sans text-2xl sm:text-3xl font-bold text-[#181512] leading-tight pt-1">
-                                {{ $publisher->name }}
+                            <h1 class="font-sans text-2xl sm:text-3xl font-bold text-[#181512] leading-tight pt-1 inline-flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                                <span>{{ $publisher->name }}</span>
+                                @if ($publisher->is_verified)
+                                    <span title="ভেরিফাইড প্রকাশনী"
+                                          aria-label="ভেরিফাইড প্রকাশনী"
+                                          style="display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="M12 2L14.8 4.1L18.3 3.7L19.4 7L22.5 8.8L21.8 12L22.5 15.2L19.4 17L18.3 20.3L14.8 19.9L12 22L9.2 19.9L5.7 20.3L4.6 17L1.5 15.2L2.2 12L1.5 8.8L4.6 7L5.7 3.7L9.2 4.1L12 2Z" fill="#1D9BF0"/>
+                                            <path d="M8.5 12.2L10.8 14.5L15.6 9.6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                @endif
                             </h1>
 
                             <!-- Optional Meta (Address / Website) - NO EMAIL -->

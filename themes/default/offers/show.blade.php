@@ -509,18 +509,19 @@
                         if (($filters['stock'] ?? '') === 'in_stock') $activeOfferFilterCount++;
                     @endphp
 
-                    <div class="bb-catalog-layout">
+                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                         <!-- Desktop Left Filter Sidebar -->
-                        <aside class="bb-filter-sidebar hidden lg:block">
-                            <div class="bb-filter-header">
-                                <h3 class="bb-filter-title">
-                                    <svg class="w-4 h-4 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                                    </svg>
-                                    <span>ফিল্টার ও অনুসন্ধান</span>
-                                </h3>
-                                <a href="{{ $offerRoute }}" class="bb-filter-reset">রিসেট</a>
-                            </div>
+                        <aside class="hidden lg:block lg:sticky lg:top-28 lg:col-span-3 h-fit">
+                            <div class="bb-filter-aside">
+                                <div class="bb-filter-header">
+                                    <div class="bb-filter-title">
+                                        <svg style="width: 16px; height: 16px; color: #8A6315;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                                        </svg>
+                                        <span>ফিল্টার ও অনুসন্ধান</span>
+                                    </div>
+                                    <a href="{{ $offerRoute }}" class="bb-filter-reset">রিসেট</a>
+                                </div>
 
                             <form id="offer-filter-form" method="GET" action="{{ $offerRoute }}" class="flex flex-col gap-5">
                                 <input type="hidden" name="sort" value="{{ $filters['sort'] ?? 'best_selling' }}" id="offer-sort-value">
@@ -635,15 +636,16 @@
                                 </div>
 
                                 <button type="submit" class="bb-filter-submit-btn">
-                                    ফিল্টার প্রয়োগ করুন
+                                    <span>ফিল্টার প্রয়োগ করুন</span>
                                 </button>
                             </form>
+                            </div>
                         </aside>
 
                         <!-- Right Catalog Area -->
-                        <div class="bb-catalog-main">
+                        <section class="space-y-5 lg:col-span-9" aria-label="Books">
                             <!-- Mobile Action Toolbar -->
-                            <div class="bb-catalog-mobile-actions lg:hidden">
+                            <div class="bb-catalog-mobile-toolbar lg:hidden">
                                 <button type="button"
                                         id="open-mobile-offer-filter-btn"
                                         class="bb-catalog-mobile-filter-btn"
@@ -716,7 +718,7 @@
                                     </a>
                                 </div>
                             @endif
-                        </div>
+                        </section>
                     </div>
 
                     <!-- Mobile Off-Canvas Filter Drawer -->

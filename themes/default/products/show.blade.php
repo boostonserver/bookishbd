@@ -222,12 +222,39 @@
             <div class="bb-product-grid">
                 <!-- Left: Book Visuals & Preview -->
                 <section class="bb-product-visuals" aria-label="পণ্যের ছবি">
-                    <div class="bb-product-cover-wrap">
+                    @php
+                        $hasPrintBadge = in_array($product->print_type, ['original', 'print_on_demand'], true);
+                    @endphp
+                    <div class="bb-product-cover-wrap" style="flex-direction: column !important;{{ $hasPrintBadge ? ' padding-bottom: 14px !important;' : '' }}">
                         <img id="product-main-image" src="{{ $primaryImageUrl }}"
                             alt="{{ $primaryImage?->alt_text ?: $product->name }}" class="bb-product-main-img {{ filled($samplePdfUrl) ? 'js-open-look-inside' : '' }}"
                             style="margin: 0 auto !important; display: block !important; {{ filled($samplePdfUrl) ? 'cursor: pointer;' : '' }}"
                             loading="eager" fetchpriority="high"
                             onerror="this.onerror=null;this.src='{{ asset('images/fallback-book.webp') }}';">
+
+                        @if ($hasPrintBadge)
+                            @php
+                                $isOriginalPrint = $product->print_type === 'original';
+                            @endphp
+                            <div style="display: flex; justify-content: center; align-items: center; margin-top: 10px;">
+                                @if ($isOriginalPrint)
+                                    <img src="{{ asset('images/original-print-badge.png') }}"
+                                         alt="Original Print"
+                                         style="height: 26px; width: auto; max-width: 100%; object-fit: contain; display: block;">
+                                @else
+                                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #334155;">
+                                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #475569; color: #FFFFFF;">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polyline points="6 9 6 2 18 2 18 9"/>
+                                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                                <rect x="6" y="14" width="12" height="8"/>
+                                            </svg>
+                                        </span>
+                                        <span>Print on Demand</span>
+                                    </span>
+                                @endif
+                            </div>
+                        @endif
 
                         @if ($hasOfferQuote)
                             <span class="bb-product-discount-badge inline-flex items-center gap-1" style="background: #DC2626;">
@@ -272,36 +299,12 @@
                             && auth('customer')->user()->wishlistProducts()->where('product_id', $product->id)->exists();
                     @endphp
 
-                    @if (in_array($product->print_type, ['original', 'print_on_demand'], true))
-                        @php
-                            $isOriginalPrint = $product->print_type === 'original';
-                        @endphp
-                        <div style="display: flex; justify-content: center; align-items: center; margin: 12px 0 10px;">
-                            @if ($isOriginalPrint)
-                                <img src="{{ asset('images/original-print-badge.png') }}"
-                                     alt="Original Print"
-                                     style="height: 32px; width: auto; max-width: 100%; object-fit: contain; display: block;">
-                            @else
-                                <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #334155;">
-                                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #475569; color: #FFFFFF;">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <polyline points="6 9 6 2 18 2 18 9"/>
-                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                                            <rect x="6" y="14" width="12" height="8"/>
-                                        </svg>
-                                    </span>
-                                    <span>Print on Demand</span>
-                                </span>
-                            @endif
-                        </div>
-                    @endif
-
                     {{-- Rokomari-Style Left-Column Wishlist Action --}}
                     <button type="button"
                             class="bb-secondary-btn js-wishlist-toggle {{ $isInCustomerWishlist ? 'in-wishlist' : '' }}"
                             data-product-id="{{ $product->id }}"
                             data-wishlist-url="{{ route('wishlist.toggle', $product) }}"
-                            style="width: 100%; margin-top: 6px; margin-bottom: 10px; justify-content: center; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 500;"
+                            style="width: 100%; margin-top: 12px; margin-bottom: 10px; justify-content: center; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 500;"
                             title="{{ $isInCustomerWishlist ? 'পছন্দ তালিকা থেকে সরান' : 'পছন্দ তালিকায় রাখুন' }}"
                             aria-label="{{ $isInCustomerWishlist ? 'পছন্দ তালিকা থেকে সরান' : 'পছন্দ তালিকায় রাখুন' }}">
                         <svg class="bb-heart-icon" width="17" height="17" fill="{{ $isInCustomerWishlist ? '#DC2626' : 'none' }}" stroke="{{ $isInCustomerWishlist ? '#DC2626' : 'currentColor' }}" viewBox="0 0 24 24">
